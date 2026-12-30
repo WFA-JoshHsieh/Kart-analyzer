@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Alfano 數據分析</title>
-<meta name="claude:search" content="在瀏覽器中讀取 Alfano 7 圈速記錄器 .alf2 檔的卡丁車數據分析工具。拖入檔案後可看圈速與分段表、依速度著色的賽道圖、速度轉速 G 值水溫曲線、與基準圈的時間差，以及 G-G 圖。類似賽車遙測檢視器或 data logger 分析軟體，資料只在本機處理。">
+<meta name="claude:search" content="在瀏覽器中讀取 Alfano 7 圈速記錄器 .alf2 檔的卡丁車數據分析工具。拖入檔案後可看圈速與分段表、依速度著色的賽道圖、可旋轉的 3D 賽道與跟車視角、速度轉速 G 值水溫曲線、與基準圈的時間差，以及 G-G 圖。類似賽車遙測檢視器或 data logger 分析軟體，資料只在本機處理。">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
@@ -75,12 +75,10 @@ td.pb{background:var(--pb);color:var(--pbi);font-weight:600}
 .pb{padding:12px}.pn.min .pb{display:none}.pn.min .ph{border-bottom:0}
 .pn.drag{opacity:.7;outline:2px dashed var(--acc);box-shadow:0 10px 30px #0003;z-index:3;position:relative}
 @media(max-width:759px){.pn{grid-column:1/-1!important}.pw{display:none}.ph small{display:none}}
-#vbox:fullscreen,#vbox.theater,#tbox:fullscreen,#tbox.theater{background:var(--bg);padding:12px;overflow:auto}
-#vbox.theater,#tbox.theater,.vw.theater{position:fixed;inset:0;z-index:50}
+#vbox:fullscreen,#vbox.theater{background:var(--bg);padding:12px;overflow:auto}
+#vbox.theater,.vw.theater{position:fixed;inset:0;z-index:50}
 .vw:fullscreen,.vw.theater{background:#000;display:grid;place-items:center;border-radius:0}.vw:fullscreen video,.vw.theater video{width:100%;height:100%;max-height:none;aspect-ratio:auto;object-fit:contain;border-radius:0}
 #vbox:fullscreen .slot video,#vbox.theater .slot video{max-height:78vh}
-#tbox{display:grid;gap:8px}#tbox video{width:100%;aspect-ratio:16/9;background:#000;border-radius:8px;display:block}
-#tbox:fullscreen video,#tbox.theater video{max-height:82vh;aspect-ratio:auto}
 .side-tools{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;font-size:14px;margin-bottom:10px}
 .side-tools label{display:flex;gap:6px;align-items:center;cursor:pointer}
 .ses h2 .col{border:0;background:none;font-size:16px;padding:2px 6px;min-height:0;color:var(--mu)}
@@ -88,6 +86,8 @@ td.pb{background:var(--pb);color:var(--pbi);font-weight:600}
 .card h3{font-size:20px;margin-bottom:6px;display:flex;justify-content:space-between;gap:8px}
 .card h3 small{font:400 13px Barlow,sans-serif;color:var(--mu)}
 #map{width:100%;height:340px;display:block;touch-action:none;cursor:grab}
+#g3{width:100%;height:420px;display:block;touch-action:none;cursor:grab;border-radius:8px}
+.g3t{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center;margin-bottom:8px;font-size:14px}.g3t button{min-height:36px;padding:4px 12px;font-size:14px}.g3t button.on{background:var(--ink);color:var(--pn);border-color:var(--ink)}.g3t .pl{background:var(--acc);color:#fff;border-color:var(--acc)}.g3t select{font:15px Barlow,sans-serif;min-height:36px;border-radius:8px;border:1px solid var(--ln);background:var(--pn);color:var(--ink);padding:2px 6px}.g3t label,.g3t span{display:inline-flex;gap:6px;align-items:center}
 #map.big{height:min(72vh,760px)}
 .rz{height:14px;margin:8px -12px -12px;cursor:ns-resize;display:grid;place-items:center;touch-action:none}.rz::before{content:'';width:56px;height:5px;border-radius:3px;background:var(--ln)}.rz:hover::before,.rz.on::before{background:var(--acc)}
 .mapw{position:relative}
@@ -105,8 +105,8 @@ td.pb{background:var(--pb);color:var(--pbi);font-weight:600}
 .slot .st{font-size:13px;color:var(--mu)}.slot .st.warn{color:var(--acc);font-weight:600}.slot .st.ok{color:light-dark(#0d8f62,#34d399)}
 .vctl{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:14px}
 .rates{display:inline-flex;gap:4px;align-items:center}.rates button.on{background:var(--ink);color:var(--pn);border-color:var(--ink)}
-.theo .row,#tbox .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:14px}.theo select,#tbox select{font:15px Barlow,sans-serif;min-height:38px;border-radius:8px;border:1px solid var(--ln);background:var(--pn);color:var(--ink);padding:4px 8px}#tbox .pl{background:var(--acc);color:#fff;border-color:var(--acc);min-width:130px}#tbox .sg{display:grid;gap:2px;font-size:13px;color:var(--mu)}
-.slot .vw,.tvw{position:relative}.gov{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;border-radius:8px}.slot .ov{position:absolute;left:8px;top:8px;background:#000c;color:#fff;font:600 14px Barlow,sans-serif;padding:4px 10px;border-radius:6px;pointer-events:none}.slot .ov:empty{display:none}
+.slot.tmode .arow{display:none}.tsecs{display:flex;flex-wrap:wrap;gap:6px;align-items:end;font-size:14px}.tsecs:empty{display:none}.tsecs .sg{display:grid;gap:2px;font-size:13px;color:var(--mu)}.tsecs button{min-height:36px;padding:4px 10px;font-size:13px}
+.slot .vw{position:relative}.gov{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;border-radius:8px}.slot .ov{position:absolute;left:8px;top:8px;background:#000c;color:#fff;font:600 14px Barlow,sans-serif;padding:4px 10px;border-radius:6px;pointer-events:none}.slot .ov:empty{display:none}
 .exp{display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:14px;margin-top:10px;padding-top:10px;border-top:1px solid var(--ln)}.exp select{font:15px Barlow,sans-serif;min-height:36px;border-radius:8px;border:1px solid var(--ln);background:var(--pn);color:var(--ink);padding:2px 6px}.xgo{background:var(--acc)!important;color:#fff!important;border-color:var(--acc)!important}.xst{font-size:13px;color:var(--mu)}.xst progress{width:140px;vertical-align:middle;margin-right:6px}
 .vctl .pl{background:var(--acc);color:#fff;border-color:var(--acc);min-width:110px}
 #gg{width:100%;aspect-ratio:1;max-height:340px;display:block}
@@ -132,25 +132,32 @@ td.pb{background:var(--pb);color:var(--pbi);font-weight:600}
 .chh .u{color:var(--mu);font-size:12px;margin-right:auto}
 .ch canvas{width:100%;height:150px;display:block;touch-action:pan-y;cursor:crosshair}
 .note{font-size:13px;color:var(--mu);margin:4px 0 0}
+.lim{padding:0 max(12px,calc((100% - 1600px)/2)) 24px;font-size:14px;color:var(--mu)}.lim summary{cursor:pointer;font-weight:600;color:var(--ink);min-height:32px;display:flex;align-items:center}.lim ul{margin:4px 0 0;padding-inline-start:1.3em}.lim li{margin:2px 0}
 #drop{position:fixed;inset:0;background:#d7261ee0;color:#fff;display:none;place-items:center;font:700 40px "Barlow Condensed",sans-serif;z-index:9}
 #drop.on{display:grid}
 </style>
 <section id="viz">
 <div class="pn card" data-p="map" data-w="4"><div class="ph"><button class="hd" aria-label="拖曳以移動區塊" title="拖曳以移動區塊">⠿</button><h3>賽道圖</h3><small>滾輪或雙指縮放 · 拖曳平移 · 雙擊重設 · 「差異」可放大走線偏移</small><span class="pc"><button class="pw" title="調整寬度"></button><button class="pm" title="收合或展開">－</button></span></div><div class="pb"><div class="mapw"><canvas id="map"></canvas><div class="mtools"><button data-mt="in" aria-label="放大">＋</button><button data-mt="out" aria-label="縮小">－</button><button data-mt="reset">重設</button><button data-mt="follow">跟隨游標</button><button data-mt="mode">走線</button><button data-mt="ex">差異 ×1</button><button data-mt="gfix" title="扣掉各圈相對基準圈的整體 GPS 漂移">GPS 校正</button><button data-mt="big">大圖</button></div></div><div id="secbar"></div><div class="rz" data-rz="map" title="拖曳調整高度" aria-label="拖曳調整高度"></div></div></div>
 <div class="pn card" data-p="gg" data-w="2"><div class="ph"><button class="hd" aria-label="拖曳以移動區塊" title="拖曳以移動區塊">⠿</button><h3>G-G 圖</h3><small>目前顯示範圍</small><span class="pc"><button class="pw" title="調整寬度"></button><button class="pm" title="收合或展開">－</button></span></div><div class="pb"><canvas id="gg"></canvas><div class="rz" data-rz="gg" title="拖曳調整高度" aria-label="拖曳調整高度"></div></div></div>
-<div class="pn card" data-p="vid" data-w="6"><div class="ph"><button class="hd" aria-label="拖曳以移動區塊" title="拖曳以移動區塊">⠿</button><h3>影片分析</h3><small>本機播放，不會上傳</small><span class="pc"><button class="pw" title="調整寬度"></button><button class="pm" title="收合或展開">－</button></span></div><div class="pb"><ol class="note" style="margin:6px 0 0;padding-inline-start:1.4em"><li>選擇影片，並在旁邊選這支影片裡的某一圈（例如第 8 圈）。</li><li>按「1 號彎煞車點」：只會把遙測游標鎖在這一圈第一次大幅減速（25 km/h 以上）開始的位置，影片不會動。</li><li>自己把影片拉到畫面上真正開始煞車的那一格，可用 ±0.1 秒逐格調。</li><li>按「對齊」。同一節的其他圈會自動算好。之後在選單或圈速表換圈，影片會直接跳到那一圈。</li></ol><p class="note" style="margin:4px 0 0">不想用煞車點也可以：把影片準確停在越過起終點線的那一格，直接按「對齊」。</p>
-<div id="vbox"><div class="vs"><div class="slot" data-slot="0"><div class="row"><label class="btn">選擇影片<input type="file" accept="video/*"></label><button class="fs" data-fs="vw0" data-sm="1">⛶ 放大</button><select aria-label="影片對應的圈"></select></div><div class="vw" id="vw0"><video playsinline preload="auto" controls controlslist="nofullscreen"></video><div class="ov"></div><canvas class="gov" aria-hidden="true"></canvas></div><div class="row"><button data-a="align">對齊</button><button data-a="-1">-1s</button><button data-a="-0.1">-0.1</button><button data-a="-0.05">-0.05</button><button data-a="0.05">+0.05</button><button data-a="0.1">+0.1</button><button data-a="1">+1s</button><button data-a="clear">取消對齊</button></div><div class="row"><button data-a="brake">1 號彎煞車點</button><button data-a="bprev">◀ 上一個</button><button data-a="bnext">下一個 ▶</button></div><div class="st">尚未選擇影片</div></div><div class="slot" data-slot="1"><div class="row"><label class="btn">選擇影片<input type="file" accept="video/*"></label><button class="fs" data-fs="vw1" data-sm="1">⛶ 放大</button><select aria-label="影片對應的圈"></select></div><div class="vw" id="vw1"><video playsinline preload="auto" controls controlslist="nofullscreen" muted></video><div class="ov"></div><canvas class="gov" aria-hidden="true"></canvas></div><div class="row"><button data-a="align">對齊</button><button data-a="-1">-1s</button><button data-a="-0.1">-0.1</button><button data-a="-0.05">-0.05</button><button data-a="0.05">+0.05</button><button data-a="0.1">+0.1</button><button data-a="1">+1s</button><button data-a="clear">取消對齊</button></div><div class="row"><button data-a="brake">1 號彎煞車點</button><button data-a="bprev">◀ 上一個</button><button data-a="bnext">下一個 ▶</button></div><div class="st">尚未選擇影片</div></div></div>
-<div class="vctl"><label style="display:flex;gap:6px;align-items:center"><input type="checkbox" id="govon" checked> 儀表 overlay</label><select id="govsz" aria-label="儀表大小" style="font:14px Barlow;min-height:34px;border-radius:8px;border:1px solid var(--ln);background:var(--pn);color:var(--ink)"><option value="0.8">小</option><option value="1" selected>中</option><option value="1.3">大</option></select><button class="pl" id="vplay">▶ 同步播放</button><button id="vstart">⏮ 圈起點</button><button class="fs" data-fs="vbox">⛶ 全螢幕</button><label>煞車點依據 <select id="bmode" style="font:15px Barlow;min-height:36px;border-radius:8px;border:1px solid var(--ln);background:var(--pn);color:var(--ink)"><option value="rpm">轉速下降（鬆油）</option><option value="spd">時速下降（減速）</option></select></label><span class="rates">播放速度<button data-r="1" class="on">1×</button><button data-r="0.5">0.5×</button><button data-r="0.25">0.25×</button><button data-r="0.1">0.1×</button></span><input type="hidden" id="vrate" value="1"><span id="vmsg" style="color:var(--acc);font-weight:600"></span></div>
-<div class="exp row"><b>匯出影片（含儀表）</b><select id="xslot" aria-label="哪支影片"><option value="0">左邊影片</option><option value="1">右邊影片</option></select><label>從 <select id="xa" aria-label="起始圈"></select></label><label>到 <select id="xb" aria-label="結束圈"></select></label><label>前後多錄 <select id="xpad" aria-label="前後多錄"><option value="0">0 秒</option><option value="2" selected>2 秒</option><option value="5">5 秒</option></select></label><button class="xgo" data-x="slot">● 匯出</button><span class="xst"></span></div><p class="note" style="margin:6px 0 0">兩支影片以圈內時間同步；播放時游標、賽道圖、圖表會跟著跑。建議用 Chrome 或 Edge（支援 H.265）。匯出會用原速播放一次來錄製（一圈約 50 秒），錄製時請讓這個分頁保持在畫面上，不要切到其他分頁。</p>
+<div class="pn card" data-p="g3" data-w="6"><div class="ph"><button class="hd" aria-label="拖曳以移動區塊" title="拖曳以移動區塊">⠿</button><h3>3D 賽道</h3><small>拖曳旋轉 · Shift 或右鍵拖曳平移 · 滾輪或雙指縮放 · 雙擊重設</small><span class="pc"><button class="pw" title="調整寬度"></button><button class="pm" title="收合或展開">－</button></span></div><div class="pb"><div class="g3t"><button class="pl" id="g3play">▶ 播放</button><span id="g3cam"><button data-c="orbit" class="on">自由視角</button><button data-c="top">俯視</button><button data-c="chase">跟車</button></span><label>高度代表 <select id="g3m"><option value="spd">速度</option><option value="delta">時間差</option><option value="rpm">轉速</option><option value="glon">縱向 G</option><option value="glat">側向 G</option><option value="flat">不顯示（平面）</option></select></label><label>高度倍率 <input type="range" id="g3h" min="0.3" max="2.5" step="0.1" value="1" style="width:100px"></label><label>其他圈 <select id="g3g"><option value="t">同一時間（幽靈車）</option><option value="x">同一位置</option></select></label></div><canvas id="g3"></canvas><p class="note" id="g3n"></p><div class="rz" data-rz="g3" title="拖曳調整高度" aria-label="拖曳調整高度"></div></div></div>
+<div class="pn card" data-p="vid" data-w="6"><div class="ph"><button class="hd" aria-label="拖曳以移動區塊" title="拖曳以移動區塊">⠿</button><h3>影片分析</h3><small>本機播放，不會上傳</small><span class="pc"><button class="pw" title="調整寬度"></button><button class="pm" title="收合或展開">－</button></span></div><div class="pb"><ol class="note" style="margin:6px 0 0;padding-inline-start:1.4em"><li>選擇影片，並在旁邊選這支影片裡的某一圈（例如第 8 圈）。</li><li>按「1 號彎煞車點」：只會把遙測游標鎖在這一圈第一次大幅減速（25 km/h 以上）開始的位置，影片不會動。</li><li>自己把影片拉到畫面上真正開始煞車的那一格，可用 ±0.1 秒逐格調。</li><li>按「對齊」。同一節的其他圈會自動算好。之後在選單或圈速表換圈，影片會直接跳到那一圈。</li><li>想看理論最佳圈：在任一邊的選單選「★ 理論最佳圈」。它會用同一節已對齊的影片，把每段最快的分段接起來播，並和另一邊同步，例如左邊最快圈、右邊理論圈。</li></ol><p class="note" style="margin:4px 0 0">不想用煞車點也可以：把影片準確停在越過起終點線的那一格，直接按「對齊」。</p>
+<div id="vbox"><div class="vs"><div class="slot" data-slot="0"><div class="row"><label class="btn">選擇影片<input type="file" accept="video/*"></label><button class="fs" data-fs="vw0" data-sm="1">⛶ 放大</button><select aria-label="影片對應的圈"></select></div><div class="vw" id="vw0"><video playsinline preload="auto" controls controlslist="nofullscreen"></video><div class="ov"></div><canvas class="gov" aria-hidden="true"></canvas></div><div class="row arow"><button data-a="align">對齊</button><button data-a="-1">-1s</button><button data-a="-0.1">-0.1</button><button data-a="-0.05">-0.05</button><button data-a="0.05">+0.05</button><button data-a="0.1">+0.1</button><button data-a="1">+1s</button><button data-a="clear">取消對齊</button></div><div class="row arow"><button data-a="brake">1 號彎煞車點</button><button data-a="bprev">◀ 上一個</button><button data-a="bnext">下一個 ▶</button></div><div class="tsecs"></div><div class="st">尚未選擇影片</div></div><div class="slot" data-slot="1"><div class="row"><label class="btn">選擇影片<input type="file" accept="video/*"></label><button class="fs" data-fs="vw1" data-sm="1">⛶ 放大</button><select aria-label="影片對應的圈"></select></div><div class="vw" id="vw1"><video playsinline preload="auto" controls controlslist="nofullscreen" muted></video><div class="ov"></div><canvas class="gov" aria-hidden="true"></canvas></div><div class="row arow"><button data-a="align">對齊</button><button data-a="-1">-1s</button><button data-a="-0.1">-0.1</button><button data-a="-0.05">-0.05</button><button data-a="0.05">+0.05</button><button data-a="0.1">+0.1</button><button data-a="1">+1s</button><button data-a="clear">取消對齊</button></div><div class="row arow"><button data-a="brake">1 號彎煞車點</button><button data-a="bprev">◀ 上一個</button><button data-a="bnext">下一個 ▶</button></div><div class="tsecs"></div><div class="st">尚未選擇影片</div></div></div>
+<div class="vctl"><label style="display:flex;gap:6px;align-items:center"><input type="checkbox" id="govon" checked> 儀表 overlay</label><select id="govsz" aria-label="儀表大小" style="font:14px Barlow;min-height:34px;border-radius:8px;border:1px solid var(--ln);background:var(--pn);color:var(--ink)"><option value="0.8">小</option><option value="1" selected>中</option><option value="1.3">大</option></select><button class="pl" id="vplay">▶ 同步播放</button><button id="vstart">⏮ 圈起點</button><button class="fs" data-fs="vbox">⛶ 全螢幕</button><label>煞車點依據 <select id="bmode" style="font:15px Barlow;min-height:36px;border-radius:8px;border:1px solid var(--ln);background:var(--pn);color:var(--ink)"><option value="rpm">轉速下降（鬆油）</option><option value="spd">時速下降（減速）</option></select></label><span class="rates">播放速度<button data-r="1" class="on">1×</button><button data-r="0.5">0.5×</button><button data-r="0.25">0.25×</button><button data-r="0.1">0.1×</button></span><label style="display:flex;gap:6px;align-items:center">音量 <input type="range" id="vvol" min="0" max="100" step="1" value="5" style="width:110px" aria-label="預覽音量"><span id="vvoln" style="min-width:3.2em;font-variant-numeric:tabular-nums">5%</span></label><input type="hidden" id="vrate" value="1"><span id="vmsg" style="color:var(--acc);font-weight:600"></span></div>
+<div class="exp row"><b>匯出影片（含儀表）</b><select id="xslot" aria-label="哪支影片"><option value="0">左邊影片</option><option value="1">右邊影片</option><option value="sbs">左右並排</option></select><label>從 <select id="xa" aria-label="起始圈"></select></label><label>到 <select id="xb" aria-label="結束圈"></select></label><label>前後多錄 <select id="xpad" aria-label="前後多錄"><option value="0">0 秒</option><option value="2" selected>2 秒</option><option value="5">5 秒</option></select></label><button class="xgo" data-x="slot">● 匯出</button><span class="xst"></span><span id="xnote" class="note" style="flex-basis:100%;margin:0"></span></div><p class="note" style="margin:6px 0 0">兩支影片以圈內時間同步；播放時游標、賽道圖、圖表會跟著跑。H.265 影片要電腦支援硬體解碼才有畫面，看不到畫面時請看影片下方的說明。匯出會用原速播放一次來錄製（一圈約 50 秒），錄製時請讓這個分頁保持在畫面上，不要切到其他分頁。</p>
 </div></div></div>
-<div class="pn card" data-p="theo" data-w="6"><div class="ph"><button class="hd" aria-label="拖曳以移動區塊" title="拖曳以移動區塊">⠿</button><h3>理論最佳圈影片</h3><small>每段用不同圈的影片接起來播，用獨立的播放器</small><span class="pc"><button class="pw" title="調整寬度"></button><button class="pm" title="收合或展開">－</button></span></div><div class="pb"><div id="tbox"><div class="tvw vw" id="tvw"><video id="tvid" playsinline preload="auto" controls controlslist="nofullscreen"></video><div class="ov"></div><canvas class="gov" aria-hidden="true"></canvas></div><div class="row"><label>影片來源 <select id="tslot"><option value="0">左邊影片的檔案與對齊</option><option value="1">右邊影片的檔案與對齊</option></select></label><span id="tsum" class="st"></span></div>
-<div id="tsecs" class="row"></div>
-<div class="row"><button class="pl" id="tplay">▶ 播放理論圈</button><button id="tbest">全部改回最快分段</button><label><input type="checkbox" id="tloop"> 重複播放</label><label><input type="checkbox" id="tgovon" checked> 儀表 overlay</label><button class="fs" data-fs="tvw" data-sm="1">⛶ 放大影片</button><button class="xgo" data-x="theo">● 匯出理論圈影片</button><span class="xst"></span><button class="fs" data-fs="tbox">⛶ 全螢幕</button></div></div></div></div>
 <div class="pn card" data-p="sct" data-w="6"><div class="ph"><button class="hd" aria-label="拖曳以移動區塊" title="拖曳以移動區塊">⠿</button><h3>分段比較</h3><small>差距相對於基準圈 ★ · 粗體為該段最快</small><span class="pc"><button class="pw" title="調整寬度"></button><button class="pm" title="收合或展開">－</button></span></div><div class="pb"><div id="sct"></div></div></div>
 <div class="pn card" data-p="ana" data-w="6"><div class="ph"><button class="hd" aria-label="拖曳以移動區塊" title="拖曳以移動區塊">⠿</button><h3>最快圈 vs 理論圈</h3><small>逐段逐彎找出最快圈掉時間的地方</small><span class="pc"><button class="pw" title="調整寬度"></button><button class="pm" title="收合或展開">－</button></span></div><div class="pb"><div class="row" style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-size:14px"><label>節次 <select id="anases" style="font:15px Barlow,sans-serif;min-height:38px;border-radius:8px;border:1px solid var(--ln);background:var(--pn);color:var(--ink);padding:4px 8px"></select></label></div><div id="ana"></div></div></div>
 <div class="pn card" data-p="charts" data-w="6"><div class="ph"><button class="hd" aria-label="拖曳以移動區塊" title="拖曳以移動區塊">⠿</button><h3>遙測曲線</h3><small>拖曳放大 · 滾輪縮放 · 雙擊還原 · 單擊鎖定游標</small><span class="pc"><button class="pw" title="調整寬度"></button><button class="pm" title="收合或展開">－</button></span></div><div class="pb"><div id="cbar"></div><div id="chips"></div><div id="charts"></div><p class="note">在圖表上拖曳以放大、滾輪縮放、雙擊還原，單擊可鎖定或解鎖游標。X 軸可切換距離或時間；距離模式下各圈以 GPS 位置投影到基準圈路線上對齊（與官方的 Delta - GPS Position 相同概念）；時間差為正代表比基準圈慢。賽道圖的灰色底只是示意寬度；走線模式的左右偏移以 GPS 計算，GPS 本身約有 1–2 m 誤差，看趨勢比看單點準。縱向 G 為感測器值（1g = 100）；側向 G 依 GPS 校正（約 77 單位 = 1g）。速度、轉速、水溫為原始記錄值，取樣率 10 Hz。</p></div></div>
 </section>
 </main>
+<footer class="lim"><details><summary>已知限制與說明</summary><ul>
+<li>檔案只在你的瀏覽器裡處理，不會上傳。</li>
+<li>GPS 約有 1–2 m 誤差，不同時段的資料可能整體漂移數公尺（「GPS 校正」會扣除整體平移，但無法消除單點誤差）。</li>
+<li>數據為 10 Hz：煞車點約 ±0.1 秒或 ±2–3 m。3D 賽道的走線另外加入檔案裡 50 毫秒前的 GPS 點，等於 20 Hz。</li>
+<li>檔案裡的高度以 10 m 為一階記錄，無法看出賽道起伏，所以 3D 賽道的路面是平的，高度代表你選的數據。</li>
+<li>H.265（HEVC）影片要靠電腦的硬體解碼：Chrome 在不支援的電腦上會「有聲音、沒畫面」，這時請改用 Edge（Windows 需安裝 HEVC 視訊延伸模組）或先把影片轉成 H.264。影片不會被保存，每次開啟都要重新選擇與對齊。</li>
+<li>網頁不能連到外部網站（例如 Speedhive），外部資料請先自行匯出成檔案再載入。</li>
+</ul></details></footer>
 <div id="drop">放開以載入 .alf2 檔</div>
 
 <script>
@@ -197,10 +204,10 @@ async function unzip(buf){
 function parseLap(text,ms){
  const ls=text.split(/\r?\n/).filter(l=>l.trim());const h=ls[0].split(',').map(s=>s.trim());
  const ix=k=>h.indexOf(k);const rows=ls.slice(1).map(l=>l.split(',').map(Number));const N=rows.length;
- const A=()=>new Float64Array(N);const D={n:N,t:A(),d:A(),spd:A(),rpm:A(),hdg:A(),t1:A(),lat:A(),lon:A(),alt:A(),glat:A(),glon:A(),sec:A()};
- const c={sec:ix('Partiel'),rpm:ix('RPM'),spd:ix('Speed GPS'),hdg:ix('Orientation'),t1:ix('T1'),lat:ix('Lat.'),lon:ix('Lon.'),alt:ix('Altitude'),gx:ix('Gf. X'),gy:ix('Gf. Y')};
+ const A=()=>new Float64Array(N);const D={n:N,t:A(),d:A(),spd:A(),rpm:A(),hdg:A(),t1:A(),lat:A(),lon:A(),alt:A(),glat:A(),glon:A(),sec:A(),la2:A(),lo2:A(),sp2:A()};
+ const c={sec:ix('Partiel'),rpm:ix('RPM'),spd:ix('Speed GPS'),hdg:ix('Orientation'),t1:ix('T1'),lat:ix('Lat.'),lon:ix('Lon.'),alt:ix('Altitude'),gx:ix('Gf. X'),gy:ix('Gf. Y'),a2:ix('Lat. 25Hz'),o2:ix('Lon. 25Hz'),s2:ix('Speed GPS 25Hz')};const w16=v=>v>32767?v-65536:v;
  const g=(r,i,k=1)=>i<0?NaN:r[i]/k;const dt=ms?ms/1000/N:.1;
- rows.forEach((r,i)=>{D.t[i]=i*dt;D.sec[i]=g(r,c.sec);D.rpm[i]=g(r,c.rpm);D.spd[i]=g(r,c.spd,10);D.hdg[i]=g(r,c.hdg,100);D.t1[i]=g(r,c.t1,10);D.lat[i]=g(r,c.lat,1e6);D.lon[i]=g(r,c.lon,1e6);D.alt[i]=g(r,c.alt);D.glat[i]=(g(r,c.gx)-1000)/77;D.glon[i]=(1000-g(r,c.gy))/100});
+ rows.forEach((r,i)=>{D.t[i]=i*dt;D.sec[i]=g(r,c.sec);D.rpm[i]=g(r,c.rpm);D.spd[i]=g(r,c.spd,10);D.hdg[i]=g(r,c.hdg,100);D.t1[i]=g(r,c.t1,10);D.lat[i]=g(r,c.lat,1e6);D.lon[i]=g(r,c.lon,1e6);D.alt[i]=g(r,c.alt);D.la2[i]=D.lat[i]+w16(g(r,c.a2))/1e6;D.lo2[i]=D.lon[i]+w16(g(r,c.o2))/1e6;D.sp2[i]=g(r,c.s2,10);D.glat[i]=(g(r,c.gx)-1000)/77;D.glon[i]=(1000-g(r,c.gy))/100});
  for(const k of['glat','glon']){const a=D[k],b=Float64Array.from(a);for(let i=1;i<N-1;i++)a[i]=(b[i-1]+b[i]+b[i+1])/3}
  for(let i=1;i<N;i++){const k=Math.cos(D.lat[i]*Math.PI/180);D.d[i]=D.d[i-1]+Math.hypot((D.lat[i]-D.lat[i-1])*110574,(D.lon[i]-D.lon[i-1])*111320*k)||D.d[i-1]}
  D.len=D.d[N-1]||1;return D;
@@ -241,7 +248,7 @@ const lapById=id=>allLaps().find(l=>l.id===id);
 function addSel(L,asRef){if(!S.sel.includes(L.id)){S.sel.push(L.id);while(S.sel.length>6){const i=S.sel.findIndex(x=>x!==S.ref&&x!==L.id);delete S.col[S.sel[i]];S.sel.splice(i,1)}S.col[L.id]=freeCol(L.id)??0}if(asRef||!S.ref)S.ref=L.id}
 function cycleCol(L){if(!S.sel.includes(L.id)){toggle(L);return}const k=freeCol(L.id,S.col[L.id]);if(k==null){if(L.id===S.ref&&S.sel.length===1){S.col[L.id]=freeCol(L.id)??0;S.ep++;refresh();return}toggle(L);return}S.col[L.id]=k;S.ep++;renderSide();renderSect();draw()}
 function toggle(L){if(S.sel.includes(L.id)){if(L.id===S.ref&&S.sel.length===1)return;S.sel=S.sel.filter(x=>x!==L.id);delete S.col[L.id];if(S.ref===L.id){S.ref=S.sel[0];S.view=null}refresh()}else{addSel(L);const f=vidFollow(L);refresh();if(f)jumpStart()}}
-function vidFollow(L){if(L.theo||typeof VS==='undefined')return false;const V=VS.find(V=>V.url&&V.offs[L.s.id]!=null);if(!V)return false;V.lap=L.id;return true}
+function vidFollow(L){if(L.theo||typeof VS==='undefined')return false;const V=VS.find(V=>!V.theo&&V.url&&V.offs[L.s.id]!=null);if(!V)return false;V.lap=L.id;return true}
 function jumpStart(){VS.forEach(V=>vPause(V));S.cur=0;syncVideos();draw()}
 
 function prep(){
@@ -291,7 +298,7 @@ function renderSide(){
 const chOrd=()=>{const o=(LY.chOrder||[]).filter(k=>CH.some(c=>c.k===k));return[...o,...CH.map(c=>c.k).filter(k=>!o.includes(k))]};
 function renderChips(){$('#chips').innerHTML=`<span class="axt">X 軸<button data-ax="d" class="${S.ax==='d'?'on':''}">距離</button><button data-ax="t" class="${S.ax==='t'?'on':''}">時間</button></span>`+chOrd().map(k=>CH.find(c=>c.k===k)).map(c=>`<button data-ch="${c.k}" class="${S.on.includes(c.k)?'on':''}">${c.n}</button>`).join('');
  $('#charts').innerHTML=chOrd().filter(k=>S.on.includes(k)).map(k=>CH.find(c=>c.k===k)).map(c=>`<div class="card ch" data-k="${c.k}"><div class="chh"><button class="chd" aria-label="拖曳以調整順序" title="拖曳以調整順序">⠿</button><b>${c.n}</b><span class="u">${c.u}</span><span id="rv-${c.k}"></span></div><canvas data-k="${c.k}"></canvas></div>`).join('');
- document.querySelectorAll('#charts canvas').forEach(bindChart);ro2.disconnect();document.querySelectorAll('#charts canvas,#map,#gg').forEach(c=>ro2.observe(c));
+ document.querySelectorAll('#charts canvas').forEach(bindChart);ro2.disconnect();document.querySelectorAll('#charts canvas,#map,#gg,#g3').forEach(c=>ro2.observe(c));
 }
 function renderSec(){const n=(S.secX||[]).length-1;$('#secbar').innerHTML=`<button data-sec="-1">全圈</button>`+Array.from({length:Math.max(0,n)},(_,j)=>`<button data-sec="${j}">S${j+1}</button>`).join('')}
 
@@ -366,12 +373,86 @@ function drawGG(){if(!$('#gg').clientWidth)return;
  x.globalAlpha=.45;for(const l of L){x.fillStyle=col(l);const xs=xa(l);for(let i=0;i<l.D.n;i++)if(xs[i]>=v0&&xs[i]<=v1){x.fillRect(cx+l.D.glat[i]*s-1.5,cy-l.D.glon[i]*s-1.5,3,3)}}x.globalAlpha=1}),0,0,w,h);const x=X0;
  if(S.cur!=null)for(const l of L){x.fillStyle=col(l);x.strokeStyle=css('--pn');x.lineWidth=2;x.beginPath();x.arc(cx+interp(xa(l),l.D.glat,S.cur)*s,cy-interp(xa(l),l.D.glon,S.cur)*s,6,0,7);x.fill();x.stroke()}
 }
+// ---------- 3D track: flat ground, height = chosen channel ----------
+const V3={cam:'orbit',yaw:-.6,pit:.75,z:1,px:0,py:0,m:'spd',h:1,g:'t',play:false};
+// path in metres from the reference start, with the extra GPS point 50 ms before each sample (20 Hz)
+function path3(L,R){const key=S.ep+'|'+S.ax;if(L._p3&&L._p3.key===key&&L._p3.R===R)return L._p3;
+ const D=L.D,n=D.n,N=2*n-1,A=()=>new Float64Array(N),k=Math.cos(R.D.lat[0]*Math.PI/180)*111320,la0=R.D.lat[0],lo0=R.D.lon[0],sh=L.shift||[0,0],xs=xa(L);
+ const P={key,R,N,x:A(),y:A(),t:A(),s:A(),i:A(),spd:A()},X=lo=>(lo-lo0)*k+sh[0],Y=la=>(la-la0)*110574+sh[1];
+ for(let i=0;i<n;i++){const j=2*i;P.x[j]=X(D.lon[i]);P.y[j]=Y(D.lat[i]);P.t[j]=D.t[i];P.s[j]=xs[i];P.i[j]=i;P.spd[j]=D.spd[i];
+  if(i){const mx=(P.x[j]+P.x[j-2])/2,my=(P.y[j]+P.y[j-2])/2,ax=X(D.lo2[i]),ay=Y(D.la2[i]),ok=Math.hypot(ax-mx,ay-my)<1;P.x[j-1]=ok?ax:mx;P.y[j-1]=ok?ay:my;P.t[j-1]=(D.t[i]+D.t[i-1])/2;P.s[j-1]=(xs[i]+xs[i-1])/2;P.i[j-1]=i-.5;P.spd[j-1]=ok&&D.sp2[i]>0?D.sp2[i]:(D.spd[i]+D.spd[i-1])/2}}
+ return L._p3=P}
+const at3=(P,a,v)=>[interp(P[a],P.x,v),interp(P[a],P.y,v)];
+const half=(a,q)=>{const i=Math.floor(q);return q===i?a[i]:(a[i]+a[i+1])/2};
+function drawG3(){const cv=$('#g3');if(!cv.clientWidth||!cv.clientHeight)return;const[x,w,h]=canvasCtx(cv),R=lapById(S.ref);if(!R||!S.view)return;
+ const L=sel(),PR3=path3(R,R),[v0,v1]=S.view,chase=V3.cam==='chase',cur=S.cur==null?v0:S.cur;
+ let a=1e9,b=-1e9,c=1e9,d=-1e9,mn=1e9,mx=-1e9;for(let i=0;i<PR3.N;i++){a=Math.min(a,PR3.x[i]);b=Math.max(b,PR3.x[i]);c=Math.min(c,PR3.y[i]);d=Math.max(d,PR3.y[i]);mn=Math.min(mn,PR3.spd[i]);mx=Math.max(mx,PR3.spd[i])}
+ const size=Math.hypot(b-a,d-c)||1;let E,yaw,pit,f;
+ if(chase){const p=at3(PR3,'s',cur),t=interp(PR3.s,PR3.t,cur),q0=at3(PR3,'t',Math.max(0,t-.35)),q1=at3(PR3,'t',t+.35);yaw=Math.atan2(q1[0]-q0[0],q1[1]-q0[1]);const bk=13/V3.z;E=[p[0]-Math.sin(yaw)*bk,p[1]-Math.cos(yaw)*bk,5/V3.z];pit=.24;f=Math.min(w*.75,h*1.2)}
+ else{const top=V3.cam==='top';yaw=top?0:V3.yaw;pit=top?1.5707:V3.pit;f=Math.min(w,h*1.6)*1.5;const ds=size*1.75/V3.z,tx=(a+b)/2+V3.px,ty=(c+d)/2+V3.py;E=[tx-Math.sin(yaw)*Math.cos(pit)*ds,ty-Math.cos(yaw)*Math.cos(pit)*ds,Math.sin(pit)*ds]}
+ const sy=Math.sin(yaw),cy=Math.cos(yaw),sp=Math.sin(pit),cp=Math.cos(pit),hy=chase?h*.5:h/2,NEAR=.6;
+ const cam=(X,Y,Z)=>{const u=X-E[0],v=Y-E[1],q=Z-E[2],fw=u*sy+v*cy;return[u*cy-v*sy,q*cp+fw*sp,fw*cp-q*sp]};
+ const scr=p=>[w/2+p[0]/p[2]*f,hy-p[1]/p[2]*f],pj=(X,Y,Z)=>{const p=cam(X,Y,Z);return p[2]>NEAR?scr(p):null};
+ const seg=(p,q)=>{let A=cam(...p),B=cam(...q);if(A[2]<NEAR&&B[2]<NEAR)return;const cl=(U,W)=>{const k=(NEAR-U[2])/(W[2]-U[2]);return[U[0]+(W[0]-U[0])*k,U[1]+(W[1]-U[1])*k,NEAR]};if(A[2]<NEAR)A=cl(A,B);else if(B[2]<NEAR)B=cl(B,A);const s=scr(A),e=scr(B);x.beginPath();x.moveTo(...s);x.lineTo(...e);x.stroke()};
+ const poly=ps=>{const o=[];const C=ps.map(p=>cam(...p));for(let i=0;i<C.length;i++){const A=C[i],B=C[(i+1)%C.length];if(A[2]>=NEAR)o.push(scr(A));if((A[2]<NEAR)!==(B[2]<NEAR)){const k=(NEAR-A[2])/(B[2]-A[2]);o.push(scr([A[0]+(B[0]-A[0])*k,A[1]+(B[1]-A[1])*k,NEAR]))}}if(o.length<3)return;x.beginPath();o.forEach((p,i)=>i?x.lineTo(...p):x.moveTo(...p));x.closePath();x.fill()};
+ const dk=isDark();x.save();x.beginPath();x.rect(0,0,w,h);x.clip();x.lineCap=x.lineJoin='round';
+ x.fillStyle=css('--bg');x.fillRect(0,0,w,h);
+ if(chase){const hz=hy-Math.tan(pit)*f;x.fillStyle=dk?'#1d2b22':'#cfdcc6';x.fillRect(0,hz,w,h-hz);x.fillStyle=dk?'#17202c':'#d5e4ef';x.fillRect(0,0,w,hz)}
+ else{x.strokeStyle=css('--ln');x.lineWidth=1;const g=50,m=60;for(let X=Math.floor((a-m)/g)*g;X<=b+m;X+=g)seg([X,c-m,0],[X,d+m,0]);for(let Y=Math.floor((c-m)/g)*g;Y<=d+m;Y+=g)seg([a-m,Y,0],[b+m,Y,0])}
+ // road: schematic width around the reference line
+ const HW=4,P0=PR3,nrm=[];for(let i=0;i<P0.N;i++){const i0=Math.max(0,i-3),i1=Math.min(P0.N-1,i+3),u=P0.x[i1]-P0.x[i0],v=P0.y[i1]-P0.y[i0],l=Math.hypot(u,v)||1;nrm.push([-v/l*HW,u/l*HW])}
+ x.fillStyle=dk?'#3b414a':'#b9bbbb';x.strokeStyle=x.fillStyle;
+ const edge=(i,s)=>[P0.x[i]+s*nrm[i][0],P0.y[i]+s*nrm[i][1],0];
+ for(let i=0;i<P0.N-2;i+=2)poly([edge(i,1),edge(Math.min(P0.N-1,i+2),1),edge(Math.min(P0.N-1,i+2),-1),edge(i,-1)]);
+ if(chase){x.strokeStyle=dk?'#ffffffaa':'#fff';x.lineWidth=2;for(const s of[1,-1])for(let i=0;i<P0.N-2;i+=2)seg(edge(i,s),edge(i+2,s))}
+ (S.secD||[]).slice(0,-1).forEach((s,j)=>{const i=Math.min(P0.N-1,2*bs(R.D.d,s));x.strokeStyle=j?css('--ink'):'#d7261e';x.lineWidth=j?2:4;seg(edge(i,1),edge(i,-1));const q=pj(P0.x[i],P0.y[i],0);if(q&&!chase){x.fillStyle=css('--mu');x.font='600 13px Barlow,sans-serif';x.textAlign='left';x.textBaseline='middle';x.fillText(j?'S'+(j+1):'起終點',q[0]+14,q[1]+14)}});
+ // channel height
+ const mk=chase?'flat':V3.m,val=(l,q)=>mk==='flat'?0:half(arr(l,mk),q);let lo=1e9,hi=-1e9;if(mk!=='flat')for(const l of L){const A=arr(l,mk);for(let i=0;i<l.D.n;i++)if(isFinite(A[i])){lo=Math.min(lo,A[i]);hi=Math.max(hi,A[i])}}
+ const zero=mk==='delta'||mk==='glon'||mk==='glat',base=mk==='flat'?0:zero?0:lo-(hi-lo)*.12,sc=mk==='flat'?0:size*.17*V3.h/((zero?Math.max(Math.abs(lo),Math.abs(hi))*1.3:hi-base)||1);
+ const Zv=v=>isFinite(v)?(v-base)*sc:0,spc=v=>`hsl(${Math.max(0,Math.min(1,(v-mn)/(mx-mn||1)))*130},85%,${dk?55:42}%)`;
+ const items=[];for(const l of L){const P=path3(l,R),ref=l===R,wall=mk!=='flat'&&(mk==='delta'?!ref:ref),st=chase?1:2;
+  for(let i=0;i+st<P.N;i+=st){const j=i+st,inV=P.s[j]>=v0&&P.s[i]<=v1;const za=Zv(val(l,P.i[i]))+.06,zb=Zv(val(l,P.i[j]))+.06,q=cam((P.x[i]+P.x[j])/2,(P.y[i]+P.y[j])/2,0);if(chase&&(q[2]<-5||q[2]>400))continue;
+   let cc=col(l);if(mk==='delta'&&!ref){const A=l.delta,k=Math.round(P.i[i]),s=A[Math.min(l.D.n-1,k+5)]-A[Math.max(0,k-5)];cc=s>.015?'#e5484d':s<-.015?'#1fa971':dk?'#9aa0a8':'#7c828a'}else if(ref&&(mk!=='flat'||V3.sc))cc=spc(P.spd[i]);
+   items.push({z:q[2],P,i,j,za,zb,cc,wall,inV,ref})}}
+ items.sort((p,q)=>q.z-p.z);
+ for(const o of items){const{P,i,j}=o,A=[P.x[i],P.y[i],o.za],B=[P.x[j],P.y[j],o.zb];if(o.wall){x.globalAlpha=o.inV?.3:.06;x.fillStyle=o.cc;poly([[A[0],A[1],0],A,B,[B[0],B[1],0]])}x.globalAlpha=o.inV?1:.2;x.strokeStyle=o.cc;x.lineWidth=chase?(o.ref?4:3):o.ref?3:2.2;seg(A,B)}
+ x.globalAlpha=1;
+ // karts
+ const tR=interp(P0.s,P0.t,cur),pr=at3(P0,'s',cur),K=L.map(l=>{const P=path3(l,R),end=P.t[P.N-1],t=V3.g==='t'||S.ax==='t'?Math.min(tR,end):interp(P.s,P.t,cur),p=at3(P,'t',t),q0=at3(P,'t',Math.max(0,t-.15)),q1=at3(P,'t',Math.min(end,t+.15)),s=interp(P.t,P.s,t);return{l,p,t,yw:Math.atan2(q1[0]-q0[0],q1[1]-q0[1]),v:interp(P.t,P.spd,t),z:Zv(mk==='flat'?0:interp(l.D.t,arr(l,mk),t)),gap:interp(l.D.t,l.x,t)-interp(R.D.t,R.D.d,tR),c:cam(p[0],p[1],0)[2]}}).sort((p,q)=>q.c-p.c);
+ for(const k of K){const ref=k.l===R,cc=col(k.l);
+  if(chase){const s=Math.sin(k.yw),co=Math.cos(k.yw),pt=(r,fw,z)=>[k.p[0]+co*r+s*fw,k.p[1]-s*r+co*fw,z],bx=(r0,r1,f0,f1,z0,z1,fl)=>{x.fillStyle=fl;poly([pt(r0,f0,z0),pt(r1,f0,z0),pt(r1,f0,z1),pt(r0,f0,z1)]);poly([pt(r0,f0,z1),pt(r1,f0,z1),pt(r1,f1,z1),pt(r0,f1,z1)])};
+   x.globalAlpha=ref?1:.6;bx(-.65,-.4,.6,.9,0,.26,'#15171a');bx(.4,.65,.6,.9,0,.26,'#15171a');bx(-.4,.4,-.7,1,.08,.3,cc);bx(-.7,-.42,-.8,-.5,0,.28,'#15171a');bx(.42,.7,-.8,-.5,0,.28,'#15171a');bx(-.22,.22,-.3,.05,.3,.85,'#2c3138');const hd=pj(...pt(0,-.12,1)),q=cam(...pt(0,-.12,1));if(hd){x.fillStyle=cc;x.strokeStyle='#fff';x.lineWidth=1;x.beginPath();x.arc(hd[0],hd[1],Math.min(40,.16/q[2]*f),0,7);x.fill();x.stroke()}x.globalAlpha=1}
+  else{const g=pj(k.p[0],k.p[1],0),q=pj(k.p[0],k.p[1],k.z);if(!q||S.cur==null)continue;x.strokeStyle=css('--ink');x.lineWidth=1.5;if(g){x.beginPath();x.moveTo(...g);x.lineTo(...q);x.stroke()}x.fillStyle=cc;x.strokeStyle=css('--pn');x.lineWidth=2;x.beginPath();x.arc(q[0],q[1],ref?7:6,0,7);x.fill();x.stroke()}}
+ // readout
+ if(S.cur!=null){x.font='600 14px Barlow,sans-serif';x.textBaseline='middle';x.textAlign='left';const rows=L.map(l=>{const k=K.find(o=>o.l===l),g=k.gap;return[col(l),`${lapName(l)}　${k.v.toFixed(0)} km/h`+(l===R?'':V3.g==='t'||S.ax==='t'?`　${Math.abs(g)<.5?'並排':(g>0?'領先 ':'落後 ')+Math.abs(g).toFixed(1)+' m'}`:`　時間差 ${(k.t-tR>0?'+':'')+(k.t-tR).toFixed(2)} 秒`)]}),bw=Math.max(...rows.map(r=>x.measureText(r[1]).width))+34;
+  x.globalAlpha=.88;x.fillStyle=css('--pn');x.fillRect(8,8,bw,rows.length*21+10);x.globalAlpha=1;rows.forEach((r,i)=>{x.fillStyle=r[0];x.fillRect(16,18+i*21,10,10);x.fillStyle=css('--ink');x.fillText(r[1],32,23+i*21)})}
+ x.restore();V3.pj=pj;V3.P=P0;V3.zAt=i=>Zv(val(R,P0.i[i]));
+ const nt=chase?`跟在基準圈後方。${V3.g==='t'?'其他圈是從同一刻過線出發的幽靈車。':'其他圈顯示在同一個賽道位置。'}`:mk==='delta'?(L.length<2?'時間差要再選一圈來比較。':'牆越高代表比基準圈落後越多；紅色是正在掉時間，綠色是正在追回。'):mk==='flat'?'只看走線。':`高度是${CH.find(q=>q.k===mk).n}，不是地形。基準圈的牆依速度著色：紅慢、綠快。`;
+ const tx=nt+' 灰色路面以基準圈走線為中心、固定 8 m 寬，只是示意，不是真實邊界。';if($('#g3n').textContent!==tx)$('#g3n').textContent=tx}
+{const cv=$('#g3'),pts=new Map();let dr=null,pin=null;const rel=e=>{const r=cv.getBoundingClientRect();return[e.clientX-r.left,e.clientY-r.top]};
+ const cam=c=>{V3.cam=c;V3.z=1;V3.px=V3.py=0;document.querySelectorAll('#g3cam button').forEach(b=>b.classList.toggle('on',b.dataset.c===c));if(c==='chase'&&S.cur==null&&S.view)S.cur=S.view[0];draw()};
+ $('#g3cam').addEventListener('click',e=>{const b=e.target.closest('[data-c]');if(b)cam(b.dataset.c)});
+ $('#g3m').addEventListener('change',e=>{V3.m=e.target.value;if(V3.cam==='chase')cam('orbit');draw()});$('#g3h').addEventListener('input',e=>{V3.h=+e.target.value;draw()});$('#g3g').addEventListener('change',e=>{V3.g=e.target.value;draw()});
+ const zoom=f=>{V3.z=Math.max(V3.cam==='chase'?.3:.5,Math.min(V3.cam==='chase'?2.5:25,V3.z*f));draw()};
+ const pan=(dx,dy)=>{const R=V3.P;if(!R)return;let a=1e9,b=-1e9;for(const v of R.x){a=Math.min(a,v);b=Math.max(b,v)}const k=(b-a)*1.3/V3.z/cv.clientWidth,t=V3.cam==='top'?0:V3.yaw,u=-dx*k,v=dy*k;V3.px+=u*Math.cos(t)+v*Math.sin(t);V3.py+=-u*Math.sin(t)+v*Math.cos(t)};
+ cv.addEventListener('contextmenu',e=>e.preventDefault());
+ cv.addEventListener('pointerdown',e=>{cv.setPointerCapture(e.pointerId);pts.set(e.pointerId,rel(e));dr=pts.size===1?{p:rel(e),pan:e.button===2||e.shiftKey}:null;pin=null});
+ cv.addEventListener('pointermove',e=>{const p=rel(e);if(pts.has(e.pointerId))pts.set(e.pointerId,p);
+  if(pts.size===2){const[a,b]=[...pts.values()],d=Math.hypot(a[0]-b[0],a[1]-b[1]),m=[(a[0]+b[0])/2,(a[1]+b[1])/2];if(pin){if(V3.cam!=='chase')pan(m[0]-pin.m[0],m[1]-pin.m[1]);zoom(d/pin.d)}pin={d,m};return}
+  if(dr){const dx=p[0]-dr.p[0],dy=p[1]-dr.p[1];dr.p=p;if(V3.cam==='chase')return;if(dr.pan||V3.cam==='top')pan(dx,dy);else{V3.yaw+=dx*.008;V3.pit=Math.max(.12,Math.min(1.5,V3.pit+dy*.006))}draw();return}
+  if(V3.cam==='chase'||S.pin||V3.play||!V3.pj||!V3.P)return;let bd=900,bi=-1;for(let i=0;i<V3.P.N;i+=2){for(const z of[0,V3.zAt(i)]){const q=V3.pj(V3.P.x[i],V3.P.y[i],z);if(!q)continue;const d=(q[0]-p[0])**2+(q[1]-p[1])**2;if(d<bd){bd=d;bi=i}}}if(bi>=0){S.cur=V3.P.s[bi];draw()}});
+ const up=e=>{pts.delete(e.pointerId);pin=null;dr=null};cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
+ cv.addEventListener('wheel',e=>{e.preventDefault();zoom(e.deltaY<0?1.15:1/1.15)},{passive:false});
+ cv.addEventListener('dblclick',()=>{V3.yaw=-.6;V3.pit=.75;cam(V3.cam)});
+ let last=0;const stop=()=>{V3.play=false;$('#g3play').textContent='▶ 播放';S._sc=null;draw()};
+ const tick=n=>{if(!V3.play)return;const R=lapById(S.ref);if(!R||playing()){stop();return}const dt=Math.min(.1,(n-last)/1000)*+$('#vrate').value;last=n;const A=S.ax==='t'?R.D.t:R.D.d;let t=interp(A,R.D.t,S.cur??0)+dt;const t0=interp(A,R.D.t,S.view[0]),t1=interp(A,R.D.t,S.view[1]);if(t>=t1-.001||t<t0)t=t0;S.cur=interp(R.D.t,A,t);S._sc=S.cur;draw();requestAnimationFrame(tick)};
+ $('#g3play').addEventListener('click',()=>{if(V3.play){stop();return}if(!lapById(S.ref))return;if(playing())VS.forEach(V=>vPause(V));S.pin=false;if(S.cur==null)S.cur=S.view[0];V3.play=true;$('#g3play').textContent='⏸ 暫停';last=performance.now();requestAnimationFrame(tick)})}
 function readout(){
  const L=sel(),c=S.cur;
  $('#cbar').innerHTML=L.length?(`<b>${c==null?'將游標移到圖表上':axl(c)}</b>${S.pin?'<span style="color:var(--acc)">已鎖定游標（點圖表解鎖）</span>':''}`+L.map(l=>`<span><span class="sw" style="background:${col(l)};border-color:${col(l)}"></span>${esc(lapName(l))} ${fmt(l.time)}${S.ref===l.id?' ★':''}${c!=null?(S.ax==='t'?' · '+Math.round(interp(l.D.t,l.D.d,c))+' m':' · '+fmt(interp(l.x,l.D.t,c))):''}</span>`).join('')):'';
  for(const ch of CH){const e=$('#rv-'+ch.k);if(!e)continue;e.innerHTML=c==null?'':L.map(l=>{let v=interp(xa(l),arr(l,ch.k),c);return `<span style="color:${col(l)};font-weight:600">${ch.k==='delta'&&v>0?'+':''}${isFinite(v)?v.toFixed(ch.f):'–'}</span>`}).join(' ')}
 }
-let raf=0;function draw(){if(raf)return;raf=requestAnimationFrame(()=>{raf=0;if(!sel().length||!S.view){$('#cbar').innerHTML='';return}drawMap();drawGG();document.querySelectorAll('#charts canvas').forEach(drawChart);readout();if(typeof VS!=='undefined')VS.forEach(alignLabel);if(!playing()&&S.cur!==S._sc){S._sc=S.cur;syncVideos()}})}
+let raf=0;function draw(){if(raf)return;raf=requestAnimationFrame(()=>{raf=0;if(!sel().length||!S.view){$('#cbar').innerHTML='';return}drawMap();drawGG();drawG3();document.querySelectorAll('#charts canvas').forEach(drawChart);readout();if(typeof VS!=='undefined')VS.forEach(alignLabel);if(!playing()&&S.cur!==S._sc){S._sc=S.cur;syncVideos()}})}
 function secTimes(L){const n=L.s.nsec;if(L.theo)return L.s.bsec;if(L.secs.length&&L.secs.every(v=>v>0))return L.secs;
  const D=L.D,b=[0];for(let i=1;i<D.n;i++)if(D.sec[i]!==D.sec[i-1])b.push(D.t[i]);b.push(L.time);return b.slice(1).map((v,j)=>v-b[j])}
 function renderSect(){const L=sel(),R=lapById(S.ref),el=$('#sct');if(!L.length||!R){el.innerHTML='';return}
@@ -482,16 +563,53 @@ addEventListener('dragover',e=>e.preventDefault());addEventListener('drop',e=>{e
 matchMedia('(prefers-color-scheme: dark)').addEventListener('change',()=>{CC={};renderSide();renderSect();draw()});
 new MutationObserver(()=>{CC={};renderSide();renderSect();draw()}).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
 
-const VS=[...document.querySelectorAll('.slot')].map(el=>({el,v:el.querySelector('video'),sel:el.querySelector('select'),st:el.querySelector('.st'),url:null,offs:{},lap:null,pend:null}));
+const VS=[...document.querySelectorAll('.slot')].map((el,i)=>({i,el,v:el.querySelector('video'),sel:el.querySelector('select'),st:el.querySelector('.st'),ts:el.querySelector('.tsecs'),url:null,offs:{},lap:null,theo:null,tk:0,pend:null}));
+const TP={pick:{}};
+let PVOL=.05;try{const v=parseFloat(localStorage.getItem('alf.vol'));if(v>=0&&v<=1)PVOL=v}catch(e){}
+// read the video track's codec from an MP4/MOV header (moov box) without loading the whole file
+async function sniffCodec(f){try{const rd=async(o,n)=>new Uint8Array(await f.slice(o,o+n).arrayBuffer());let o=0,m=null;
+ for(let i=0;i<64&&o+8<=f.size;i++){const h=await rd(o,16),dv=new DataView(h.buffer);let sz=dv.getUint32(0);const ty=String.fromCharCode(h[4],h[5],h[6],h[7]);if(sz===1)sz=Number(dv.getBigUint64(8));else if(sz===0)sz=f.size-o;if(ty==='moov'){if(sz>80e6)return null;m=await rd(o,sz);break}if(sz<8)return null;o+=sz}
+ if(!m)return null;const N={hvc1:'H.265',hev1:'H.265',avc1:'H.264',avc3:'H.264',av01:'AV1',vp09:'VP9',apch:'ProRes',apcn:'ProRes',apcs:'ProRes',ap4h:'ProRes'};
+ for(let i=0;i+20<m.length;i++)if(m[i]===115&&m[i+1]===116&&m[i+2]===115&&m[i+3]===100){const t=String.fromCharCode(m[i+16],m[i+17],m[i+18],m[i+19]);if(N[t])return N[t]+' / '+t}return null}catch(e){return null}}
 const lapStart=L=>L.s.laps.filter(o=>typeof o.n==='number'&&o.n<L.n).reduce((a,o)=>a+o.time,0);
-const vLap=V=>lapById(V.lap);
+const isT=V=>!!V.theo;
+const sesById=id=>S.ses.find(s=>s.id===id);
+const vLap=V=>isT(V)?null:lapById(V.lap);
 const vOff=V=>{const L=vLap(V);return L?V.offs[L.s.id]:undefined};
-function alignLabel(V){const L=vLap(V),b=V.el.querySelector('[data-a=align]'),t=!L||L.theo?'對齊':S.pin&&S.cur!=null?`對齊：此刻＝游標位置（第 ${L.n} 圈 ${lapTimeAtCursor(L).toFixed(1)} 秒）`:`對齊：此刻＝第 ${L.n} 圈起點`;if(b.textContent!==t)b.textContent=t}
-function vStatus(V){const L=vLap(V);alignLabel(V);if(typeof TP!=='undefined')setTimeout(renderTheo);setTimeout(()=>{try{renderExp()}catch(e){}});if(!V.url){V.st.textContent='尚未選擇影片';V.st.className='st';return}
+const sideName=V=>V.i?'右邊':'左邊';
+// ---- theoretical lap = best sectors of one session, played from that session's aligned video ----
+function tPick(s){const laps=theoLaps(s),P=TP.pick[s.id]=TP.pick[s.id]||{};for(let j=0;j<s.nsec;j++)if(!laps.some(l=>l.n===P[j]))P[j]=laps.reduce((a,b)=>b.secs[j]<a.secs[j]?b:a).n;return P}
+function theoSegs(s,o){const laps=theoLaps(s);if(!laps.length)return[];const P=tPick(s);let acc=0;return Array.from({length:s.nsec},(_,j)=>{const l=laps.find(x=>x.n===P[j]),pre=l.secs.slice(0,j).reduce((a,b)=>a+b,0),a=o+lapStart(l)+pre,g={l,j,a,a0:a,b:a+l.secs[j],pre,acc};acc+=l.secs[j];return g})}
+const theoTot=s=>{const G=theoSegs(s,0);return G.length?G[G.length-1].acc+G[G.length-1].l.secs[G[G.length-1].j]:0};
+function tSrc(V){const sid=V.theo;if(!sid)return null;if(V.url&&V.offs[sid]!=null)return{url:V.url,o:V.offs[sid],W:V};const W=VS.find(W=>W!==V&&W.url&&W.offs[sid]!=null);return W?{url:W.url,o:W.offs[sid],W}:null}
+function tSegsV(V){const src=tSrc(V),s=sesById(V.theo);return src&&s?theoSegs(s,src.o):null}
+// ---- one "slot time" for both kinds: seconds since the start of the lap shown ----
+const vReady=V=>isT(V)?!!(tSrc(V)&&tSegsV(V).length):!!(V.url&&vLap(V)&&vOff(V)!=null);
+function slotLen(V){if(isT(V)){const G=tSegsV(V);return G&&G.length?G[G.length-1].acc+G[G.length-1].b-G[G.length-1].a:0}const L=vLap(V);return L?L.time:0}
+function tIdx(G,t){let k=0;while(k<G.length-1&&t>=G[k+1].acc)k++;return k}
+function slotVT(V,t){if(isT(V)){const G=tSegsV(V),k=tIdx(G,t),g=G[k];return{vt:g.a+Math.max(0,Math.min(g.b-g.a,t-g.acc)),k}}const L=vLap(V);return{vt:vOff(V)+lapStart(L)+t,k:0}}
+function slotT(V){const c=V.v.currentTime;if(isT(V)){const G=tSegsV(V);let k=Math.min(V.tk||0,G.length-1);if(!(c>=G[k].a-.3&&c<=G[k].b+.3)){const f=G.findIndex(g=>c>=g.a-.05&&c<g.b);if(f>=0)k=f}V.tk=k;const g=G[k];return g.acc+Math.max(0,Math.min(g.b-g.a,c-g.a))}const L=vLap(V);return c-vOff(V)-lapStart(L)}
+function slotInfo(V,t){if(isT(V)){const G=tSegsV(V),k=tIdx(G,t),g=G[k],tl=Math.max(0,Math.min(g.l.secs[g.j],t-g.acc));return{L:g.l,tin:g.pre+tl,g,k,G}}return{L:vLap(V),tin:t}}
+function curFromSlot(V,t){const{L,tin}=slotInfo(V,t);if(S.ax==='t')return Math.max(0,t);const R=lapById(S.ref);return L.x?interp(L.D.t,L.x,Math.max(0,tin)):interp(L.D.t,L.D.d,Math.max(0,tin))*(R?R.D.len/L.D.len:1)}
+function tFromCursor(V){if(!isT(V))return lapTimeAtCursor(vLap(V));if(S.cur==null)return 0;const len=slotLen(V);if(S.ax==='t')return Math.min(S.cur,len);
+ const G=tSegsV(V),X=S.secD||[];for(let j=0;j<G.length&&j+1<X.length;j++)if(S.cur<X[j+1]||j===G.length-1){const f=Math.max(0,Math.min(1,(S.cur-X[j])/((X[j+1]-X[j])||1)));return G[j].acc+f*(G[j].b-G[j].a)}return len}
+function ensureSrc(V){const want=isT(V)?(tSrc(V)||{}).url:V.url,cur=V.v.getAttribute('src');if((cur||null)===(want||null))return;if(want)V.v.src=want;else{V.v.removeAttribute('src');V.v.load()}}
+function alignLabel(V){const L=vLap(V),b=V.el.querySelector('[data-a=align]'),t=!L?'對齊':S.pin&&S.cur!=null?`對齊：此刻＝游標位置（第 ${L.n} 圈 ${lapTimeAtCursor(L).toFixed(1)} 秒）`:`對齊：此刻＝第 ${L.n} 圈起點`;if(b.textContent!==t)b.textContent=t}
+function renderTsecs(V){const el=V.ts;if(!isT(V)){if(el.innerHTML)el.innerHTML='';return}const s=sesById(V.theo),laps=theoLaps(s),P=tPick(s);
+ const h=Array.from({length:s.nsec},(_,j)=>`<label class="sg">S${j+1}<select data-j="${j}">${laps.map(l=>`<option value="${l.n}"${l.n===P[j]?' selected':''}>第 ${l.n} 圈 ${l.secs[j].toFixed(2)}${l.secs[j]===s.bsec[j]?' ★':''}</option>`).join('')}</select></label>`).join('')+`<button data-tbest>全部改回最快分段</button>`;if(el.innerHTML!==h)el.innerHTML=h}
+function vStatus(V){ensureSrc(V);alignLabel(V);V.el.classList.toggle('tmode',isT(V));renderTsecs(V);setTimeout(()=>{try{renderExp()}catch(e){}});
+ const src=isT(V)?(tSrc(V)||{}).W:V;if(V.noVid&&V.v.getAttribute('src')){const c=src&&src.codec;V.st.innerHTML=`<b>這台電腦的瀏覽器解不出這支影片的畫面${c?'（編碼 '+esc(c)+'）':''}，所以只有聲音。</b>${!c||/H\.265/.test(c)?'H.265 要靠電腦的硬體解碼：':''}可以 ① 改用 Microsoft Edge 開啟這個網頁（Windows 需安裝「HEVC 視訊延伸模組」）② 在 Chrome「設定 › 系統」開啟「可用時使用圖形加速」後重開 Chrome ③ 用 HandBrake 等軟體把影片轉成 H.264 再載入`;V.st.className='st warn';return}
+ if(isT(V)){const s=sesById(V.theo),src=tSrc(V);if(!src){V.st.textContent=`理論最佳圈要用 ${s.info.driver} 這一節的影片：先在任一邊選這一節某一圈的影片並完成對齊`;V.st.className='st warn';return}
+  V.st.textContent=`理論最佳圈 ${fmt(theoTot(s))}，使用${src.W===V?'這支':sideName(src.W)}影片的檔案與對齊；每段用哪一圈可在下方更改`;V.st.className='st ok';return}
+ const L=vLap(V);if(!V.url){V.st.textContent='尚未選擇影片';V.st.className='st';return}
  if(!L){V.st.textContent='請選擇這支影片對應的圈';V.st.className='st';return}
- const o=vOff(V);if(o==null){V.st.textContent=`尚未對齊：把影片停在車子越過起終點線、開始第 ${L.n} 圈的那一格，再按「對齊」`;V.st.className='st'}else{V.st.textContent=`已對齊 ${L.s.info.driver} 這一節（偏移 ${o.toFixed(2)} 秒）`;V.st.className='st ok'}}
-function renderSlots(){const L=sel().filter(l=>!l.theo);VS.forEach((V,i)=>{if(!lapById(V.lap)||!L.includes(lapById(V.lap)))V.lap=(L[i]||L[0]||{}).id||null;
- V.sel.innerHTML=L.map(l=>`<option value="${l.id}"${l.id===V.lap?' selected':''}>${esc(lapName(l))}</option>`).join('');vStatus(V)})}
+ const o=vOff(V);if(o==null){V.st.textContent=`尚未對齊：把影片停在車子越過起終點線、開始第 ${L.n} 圈的那一格，再按「對齊」`;V.st.className='st'}else{V.st.textContent=`已對齊 ${L.s.info.driver} 這一節（偏移 ${o.toFixed(2)} 秒）`;V.st.className='st ok'}if(V.codec)V.st.textContent+=`（影片編碼 ${V.codec}）`}
+const vStatusAll=()=>VS.forEach(vStatus);
+function renderSlots(){const SL=sel().filter(l=>!l.theo),key=S.ses.map(s=>s.id).join();VS.forEach((V,i)=>{
+ if(V.theo&&!sesById(V.theo))V.theo=null;
+ if(!lapById(V.lap)||lapById(V.lap).theo)V.lap=(SL[i]||SL[0]||{}).id||null;
+ if(i===1&&V.autoFor!==key){V.autoFor=key;const L0=lapById(VS[0].lap);if(!V.url&&L0&&theoLaps(L0.s).length)V.theo=L0.s.id}
+ V.sel.innerHTML=S.ses.map(s=>`<optgroup label="${esc(s.label)}">${theoLaps(s).length?`<option value="T:${s.id}"${V.theo===s.id?' selected':''}>★ 理論最佳圈 ${fmt(theoTot(s))}</option>`:''}${s.laps.filter(l=>typeof l.n==='number').map(l=>`<option value="${l.id}"${!V.theo&&l.id===V.lap?' selected':''}>第 ${l.n} 圈 ${l.timed?fmt(l.time):'（未計時）'}${l===s.best?' 最快':''}</option>`).join('')}</optgroup>`).join('');vStatus(V)})}
 function brakeEv(L){if(L._be)return L._be;const D=L.D,n=D.n,v=D.spd,out=[];let last=0,i=0;
  while(i<n){let pk=last;for(let j=last;j<=i;j++)if(v[j]>v[pk])pk=j;
   if(v[pk]-v[i]>=8){let mn=i;while(mn+1<n&&v[mn+1]<=v[mn])mn++;const a=Math.max(last,pk-15);
@@ -501,82 +619,66 @@ function brakeEv(L){if(L._be)return L._be;const D=L.D,n=D.n,v=D.spd,out=[];let l
 function brakePts(L){const m=S.bm||'rpm';return brakeEv(L).map(e=>e[m])}
 const brakeT=L=>{const E=brakeEv(L),k=E.findIndex(e=>e.drop>=25);return k<0?null:E[k][S.bm||'rpm']};
 const brakeIdx=L=>Math.max(0,brakeEv(L).findIndex(e=>e.drop>=25));
-function lapTimeAtCursor(L){if(S.cur==null)return 0;return S.ax==='t'?Math.min(S.cur,L.time):interp(L.x,L.D.t,S.cur)}
+function lapTimeAtCursor(L){if(S.cur==null||!L)return 0;return S.ax==='t'?Math.min(S.cur,L.time):interp(L.x||L.D.d,L.D.t,S.cur)}
 function vPlay(V){V.ownPP=performance.now()+400;return V.v.play()}
 function vPause(V){V.ownPP=performance.now()+400;V.v.pause()}
 function setT(V,T){V.ownUntil=performance.now()+400;V.v.currentTime=T}
-function vSeek(V,t){const L=vLap(V),o=vOff(V);if(!L||o==null||!V.url)return;const T=Math.max(0,o+lapStart(L)+t);if(Math.abs(V.v.currentTime-T)<.04)return;if(V.v.seeking){V.pend=T;return}setT(V,T)}
+function vSeek(V,t){if(!vReady(V))return;const{vt,k}=slotVT(V,t);V.tk=k;const T=Math.max(0,vt);if(Math.abs(V.v.currentTime-T)<.04)return;if(V.v.seeking){V.pend=T;return}setT(V,T)}
 VS.forEach(V=>{V.v.addEventListener('seeked',()=>{if(V.pend!=null){const T=V.pend;V.pend=null;setT(V,T)}});
- V.el.querySelector('input').addEventListener('change',e=>{const f=e.target.files[0];if(!f)return;if(V.url)URL.revokeObjectURL(V.url);V.url=URL.createObjectURL(f);V.v.src=V.url;V.offs={};vStatus(V);e.target.value=''});
- V.v.addEventListener('error',()=>{V.st.textContent='這個瀏覽器無法播放此影片格式（H.265 請用 Chrome 或 Edge）';V.st.className='st'});
- V.sel.addEventListener('change',()=>{V.lap=V.sel.value;vStatus(V);if(vOff(V)!=null)jumpStart();else if(!playing())syncVideos()});
- V.v.volume=.2;
- V.el.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b)return;const L=vLap(V);if(!V.url){V.st.textContent='請先選擇影片';return}const a=b.dataset.a;
-  if(a==='clear'){if(L)delete V.offs[L.s.id];vPause(V);vStatus(V);return}
-  if(a==='align'){if(!L){V.st.textContent='請先在上方選擇這支影片對應的圈';return}const tc=S.pin&&S.cur!=null?lapTimeAtCursor(L):0;V.offs[L.s.id]=V.v.currentTime-lapStart(L)-tc;if(S.cur==null)S.cur=0;S._sc=S.cur;vStatus(V);if(tc)V.st.textContent+=`，以游標位置（圈內 ${tc.toFixed(1)} 秒）對齊`;return}
+ V.el.querySelector('input[type=file]').addEventListener('change',e=>{const f=e.target.files[0];if(!f)return;if(V.url)URL.revokeObjectURL(V.url);V.url=URL.createObjectURL(f);V.offs={};V.noVid=null;V.pt0=null;V.codec=null;sniffCodec(f).then(c=>{V.codec=c;vStatusAll()});if(isT(V)&&!tSrc(V))V.theo=null;renderSlots();vStatusAll();e.target.value=''});
+ V.v.addEventListener('error',()=>{if(!V.v.getAttribute('src'))return;V.noVid='err';vStatus(V)});
+ V.v.addEventListener('loadedmetadata',()=>{if(!V.v.videoWidth&&!V.noVid){V.noVid='size';vStatus(V)}});
+ V.v.addEventListener('timeupdate',()=>{if(V.noVid||V.v.paused||!V.v.getVideoPlaybackQuality)return;const q=V.v.getVideoPlaybackQuality();if((V.pt0??=V.v.currentTime)!=null&&V.v.currentTime-V.pt0>1.5&&q.totalVideoFrames===0){V.noVid='frames';vStatus(V)}});
+ V.v.addEventListener('emptied',()=>{V.noVid=null;V.pt0=null});
+ V.sel.addEventListener('change',()=>{const val=V.sel.value;V.tk=0;if(val.startsWith('T:'))V.theo=val.slice(2);else{V.theo=null;V.lap=val;const L=lapById(val);if(L&&!S.sel.includes(L.id)){addSel(L);refresh()}}
+  vStatusAll();if(vReady(V))jumpStart();else if(!playing())syncVideos()});
+ V.ts.addEventListener('change',e=>{const j=e.target.dataset.j;if(j==null||!isT(V))return;tPick(sesById(V.theo))[j]=+e.target.value;vStatusAll();if(!playing())vSeek(V,tFromCursor(V))});
+ V.ts.addEventListener('click',e=>{if(!e.target.closest('[data-tbest]')||!isT(V))return;TP.pick[V.theo]={};vStatusAll();if(!playing())vSeek(V,tFromCursor(V))});
+ V.v.volume=PVOL;
+ V.el.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b||isT(V))return;const L=vLap(V);if(!V.url){V.st.textContent='請先選擇影片';return}const a=b.dataset.a;
+  if(a==='clear'){if(L)delete V.offs[L.s.id];vPause(V);vStatusAll();return}
+  if(a==='align'){if(!L){V.st.textContent='請先在上方選擇這支影片對應的圈';return}const tc=S.pin&&S.cur!=null?lapTimeAtCursor(L):0;V.offs[L.s.id]=V.v.currentTime-lapStart(L)-tc;if(S.cur==null)S.cur=0;S._sc=S.cur;vStatusAll();if(tc)V.st.textContent+=`，以游標位置（圈內 ${tc.toFixed(1)} 秒）對齊`;return}
   if(a==='brake'||a==='bprev'||a==='bnext'){if(!L){V.st.textContent='請先選擇這支影片對應的圈';return}const B=brakePts(L);if(!B.length){V.st.textContent='這一圈找不到明顯的煞車點，可改用另一種依據';V.st.className='st warn';return}
-   V.bi=a==='brake'?brakeIdx(L):Math.max(0,Math.min(B.length-1,(V.bi??0)+(a==='bnext'?1:-1)));const t=B[V.bi];S.pin=true;S.cur=S.ax==='t'?t:interp(L.D.t,L.x,t);S._sc=S.cur;draw();
+   V.bi=a==='brake'?brakeIdx(L):Math.max(0,Math.min(B.length-1,(V.bi??0)+(a==='bnext'?1:-1)));const t=B[V.bi];S.pin=true;S.cur=S.ax==='t'?t:interp(L.D.t,L.x||L.D.d,t);S._sc=S.cur;draw();
    const what=(S.bm||'rpm')==='rpm'?'開始鬆油':'開始減速',ev=brakeEv(L)[V.bi],nm=`第 ${L.n} 圈第 ${V.bi+1}/${B.length} 個煞車點（${ev.top.toFixed(0)}→${ev.min.toFixed(0)} km/h，圈內 ${t.toFixed(1)} 秒）`;
-   V.st.textContent=`遙測游標已鎖在${nm}。把影片拉到畫面上${what}的那一格，再按「對齊」。影片不會自動移動。`;V.st.className='st warn';
-   V.bt=t;return}
-    const d=+a;if(!isFinite(d))return;setT(V,Math.max(0,V.v.currentTime+d));if(vOff(V)!=null)V.offs[L.s.id]+=d;vStatus(V)});
- V.v.addEventListener('play',()=>{V.v.playbackRate=+$('#vrate').value;if(TP.on)return;const user=performance.now()>(V.ownPP||0);if(user)S.master=V;
-  if(user&&vOff(V)!=null&&vLap(V)){const L=vLap(V),t=V.v.currentTime-vOff(V)-lapStart(L);for(const W of VS){if(W===V||!W.url||vOff(W)==null||!vLap(W)||!W.v.paused)continue;setT(W,Math.max(0,vOff(W)+lapStart(vLap(W))+Math.max(0,Math.min(t,vLap(W).time))));vPlay(W).catch(()=>{})}$('#vplay').textContent='⏸ 暫停'}
+   V.st.textContent=`遙測游標已鎖在${nm}。把影片拉到畫面上${what}的那一格，再按「對齊」。影片不會自動移動。`;V.st.className='st warn';V.bt=t;return}
+  const d=+a;if(!isFinite(d))return;setT(V,Math.max(0,V.v.currentTime+d));if(vOff(V)!=null)V.offs[L.s.id]+=d;vStatusAll()});
+ V.v.addEventListener('play',()=>{V.v.playbackRate=+$('#vrate').value;const user=performance.now()>(V.ownPP||0);if(user)S.master=V;
+  if(user&&vReady(V)){const t=slotT(V);for(const W of VS){if(W===V||!vReady(W)||!W.v.paused)continue;const{vt,k}=slotVT(W,Math.max(0,Math.min(t,slotLen(W))));W.tk=k;W.hold=false;setT(W,Math.max(0,vt));vPlay(W).catch(()=>{})}$('#vplay').textContent='⏸ 暫停'}
   loop()});
- V.v.addEventListener('pause',()=>{if(TP.on||performance.now()<(V.ownPP||0))return;for(const W of VS)if(W!==V&&!W.v.paused)vPause(W);$('#vplay').textContent='▶ 同步播放'});
- V.v.addEventListener('seeking',()=>{if(TP.on||performance.now()<(V.ownUntil||0))return;S.master=V;const L=vLap(V),o=vOff(V);if(!L||o==null||S.pin)return;
-  const t=V.v.currentTime-o-lapStart(L);if(t<-.5||t>L.time+.5)return;S.cur=S.ax==='t'?Math.max(0,Math.min(L.time,t)):interp(L.D.t,L.x,Math.max(0,t));S._sc=S.cur;
-  if(!playing())for(const W of VS){if(W===V||!vLap(W)||vOff(W)==null)continue;vSeek(W,lapTimeAtCursor(vLap(W)))}draw()});V.v.addEventListener('pause',()=>{V.v.playbackRate=+$('#vrate').value;if(!playing())$('#vplay').textContent='▶ 同步播放'})});
-const playing=()=>VS.some(V=>V.url&&!V.v.paused&&!V.v.ended);
+ V.v.addEventListener('pause',()=>{V.v.playbackRate=+$('#vrate').value;if(performance.now()<(V.ownPP||0)){if(!playing())$('#vplay').textContent='▶ 同步播放';return}for(const W of VS)if(W!==V&&!W.v.paused)vPause(W);$('#vplay').textContent='▶ 同步播放'});
+ V.v.addEventListener('seeking',()=>{if(performance.now()<(V.ownUntil||0))return;S.master=V;if(!vReady(V)||S.pin)return;let t=slotT(V);if(!isT(V)&&(t<-.5||t>slotLen(V)+.5))return;t=Math.max(0,Math.min(slotLen(V),t));
+  S.cur=curFromSlot(V,t);S._sc=S.cur;if(!playing())for(const W of VS){if(W===V||!vReady(W))continue;vSeek(W,Math.min(t,slotLen(W)))}draw()})});
+const playing=()=>VS.some(V=>V.v.getAttribute('src')&&!V.v.paused&&!V.v.ended);
 const vmsg=t=>$('#vmsg').textContent=t;
-function syncVideos(){if(playing())return;for(const V of VS){const L=vLap(V);if(L)vSeek(V,lapTimeAtCursor(L))}}
-let looping=false;function loop(){if(looping||TP.on)return;looping=true;const step=()=>{if(TP.on){looping=false;return}const ok=V=>V&&V.url&&!V.v.paused&&vOff(V)!=null&&vLap(V);const P=ok(S.master)?S.master:VS.find(ok);if(!P){looping=false;return}
- const L=vLap(P),r=+$('#vrate').value;let t=P.v.currentTime-vOff(P)-lapStart(L);
- if(t>L.time+.3){for(const V of VS)if(vLap(V)&&vOff(V)!=null){V.pend=null;setT(V,Math.max(0,vOff(V)+lapStart(vLap(V))))}t=0}
- S.cur=S.ax==='t'?Math.max(0,t):interp(L.D.t,L.x,Math.max(0,t));
- const now=performance.now();
- if(now-lastFix>500){lastFix=now;for(const V of VS){if(V===P||!V.url||vOff(V)==null||!vLap(V)||V.v.paused||V.v.seeking)continue;const T=vOff(V)+lapStart(vLap(V))+Math.max(0,Math.min(t,vLap(V).time)),dr=T-V.v.currentTime;
-  if(Math.abs(dr)>1.5)setT(V,T);else{const want=Math.abs(dr)<.06?r:r*(dr>0?1.08:.92);if(V.v.playbackRate!==want)V.v.playbackRate=want}}}
+function syncVideos(){if(playing())return;for(const V of VS)if(vReady(V))vSeek(V,tFromCursor(V))}
+function jumpStart(){VS.forEach(V=>vPause(V));S.cur=0;syncVideos();draw()}
+function restartAll(P){for(const V of VS)if(vReady(V)){V.pend=null;const{vt,k}=slotVT(V,0);V.tk=k;setT(V,Math.max(0,vt));if(V!==P&&V.hold){V.hold=false;vPlay(V).catch(()=>{})}}}
+let looping=false,lastFix=0,lastDraw=0;
+function loop(){if(looping)return;looping=true;const step=()=>{const ok=V=>V&&vReady(V)&&!V.v.paused;const P=ok(S.master)?S.master:VS.find(ok);if(!P){looping=false;return}
+ const r=+$('#vrate').value;let t;
+ if(isT(P)){const G=tSegsV(P);t=slotT(P);const g=G[P.tk];if(!P.v.seeking&&P.v.currentTime>=g.b-.02){if(P.tk<G.length-1){P.tk++;setT(P,G[P.tk].a);t=G[P.tk].acc}else{restartAll(P);t=0}}}
+ else{t=slotT(P);if(t>slotLen(P)+.3||P.v.ended){restartAll(P);t=0}}
+ S.cur=curFromSlot(P,Math.max(0,Math.min(slotLen(P),t)));
+ const now=performance.now(),fix=now-lastFix>500;if(fix)lastFix=now;
+ for(const V of VS){if(V===P||!vReady(V)||V.v.paused||V.v.seeking)continue;const len=slotLen(V);
+  if(t>=len){if(isT(V)||V.v.currentTime>=slotVT(V,len).vt){vPause(V);V.hold=true}continue}
+  const{vt,k}=slotVT(V,Math.max(0,t));if(isT(V)&&k!==V.tk){V.tk=k;setT(V,vt);continue}
+  if(fix){const dr=vt-V.v.currentTime;if(Math.abs(dr)>1.5)setT(V,vt);else{const want=Math.abs(dr)<.06?r:r*(dr>0?1.08:.92);if(V.v.playbackRate!==want)V.v.playbackRate=want}}}
  if(now-lastDraw>50){lastDraw=now;draw()}requestAnimationFrame(step)};requestAnimationFrame(step)}
-let lastFix=0,lastDraw=0;
-$('#vplay').addEventListener('click',()=>{const has=VS.filter(V=>V.url);if(!has.length){vmsg('請先選擇影片');return}
+$('#vplay').addEventListener('click',()=>{const has=VS.filter(V=>V.v.getAttribute('src'));if(!has.length){vmsg('請先選擇影片');return}
  if(playing()){VS.forEach(V=>vPause(V));$('#vplay').textContent='▶ 同步播放';vmsg('');return}
- const r=+$('#vrate').value,A=has.filter(V=>vOff(V)!=null&&vLap(V));
+ const r=+$('#vrate').value,A=has.filter(vReady);
  if(!A.length){vmsg('影片還沒對齊，先一起從目前位置播放；對齊後才會和數據同步');has.forEach(V=>{V.v.playbackRate=r;vPlay(V).catch(err=>vmsg('播放失敗：'+err.message))});$('#vplay').textContent='⏸ 暫停';return}
  vmsg(A.length<has.length?'有一支影片還沒對齊，它會從目前位置自己播放':'');
- if(S.cur==null)S.cur=0;for(const V of A){V.pend=null;setT(V,Math.max(0,vOff(V)+lapStart(vLap(V))+lapTimeAtCursor(vLap(V))))}
+ if(S.cur==null)S.cur=0;S.pin=false;for(const V of A){V.pend=null;V.hold=false;const{vt,k}=slotVT(V,tFromCursor(V));V.tk=k;setT(V,Math.max(0,vt))}
  has.forEach(V=>{V.v.playbackRate=r;vPlay(V).catch(err=>vmsg('播放失敗：'+err.message))});$('#vplay').textContent='⏸ 暫停';loop()});
 $('#vstart').addEventListener('click',()=>{VS.forEach(V=>vPause(V));S.cur=0;syncVideos();draw()});
 $('#bmode').addEventListener('change',e=>{S.bm=e.target.value;VS.forEach(V=>V.bi=0);S.ep++;renderAna();draw()});
+{const r=$('#vvol'),n=$('#vvoln'),show=()=>{r.value=Math.round(PVOL*100);n.textContent=Math.round(PVOL*100)+'%'};show();
+ r.addEventListener('input',()=>{PVOL=r.value/100;show();VS.forEach(V=>{V.v.volume=PVOL});try{localStorage.setItem('alf.vol',PVOL)}catch(e){}})}
 document.querySelector('.rates').addEventListener('click',e=>{const b=e.target.closest('[data-r]');if(!b)return;$('#vrate').value=b.dataset.r;document.querySelectorAll('.rates button').forEach(x=>x.classList.toggle('on',x===b));VS.forEach(V=>V.v.playbackRate=+b.dataset.r)});
-
-const TP={on:false,segs:[],k:0,V:null,pick:{}};
-function theoSes(){const V=VS[+$('#tslot').value],L=vLap(V);return{V,L,s:L&&L.s}}
 function theoLaps(s){return s.laps.filter(l=>l.timed&&l.secs.length&&l.secs.every(v=>v>0))}
-function renderTheo(){const{V,L,s}=theoSes(),el=$('#tsecs');if(!V.url||!s){el.innerHTML='';$('#tsum').textContent='先在這支影片選好圈並完成對齊';return}
- const laps=theoLaps(s),n=s.nsec;const P=TP.pick[s.id]=TP.pick[s.id]||{};
- for(let j=0;j<n;j++)if(!laps.some(l=>l.n===P[j]))P[j]=laps.reduce((a,b)=>b.secs[j]<a.secs[j]?b:a).n;
- el.innerHTML=Array.from({length:n},(_,j)=>`<label class="sg">S${j+1}<select data-j="${j}">${laps.map(l=>`<option value="${l.n}"${l.n===P[j]?' selected':''}>第 ${l.n} 圈 ${l.secs[j].toFixed(2)}${l.secs[j]===s.bsec[j]?' ★':''}</option>`).join('')}</select></label>`).join('');
- const tot=Array.from({length:n},(_,j)=>laps.find(l=>l.n===P[j]).secs[j]).reduce((a,b)=>a+b,0);
- $('#tsum').textContent=`${esc(s.info.driver)} ${esc(s.info.time)} · 組合圈速 ${fmt(tot)}`+(vOff(V)==null?' · 這支影片還沒對齊，無法播放':'')}
-$('#tsecs').addEventListener('change',e=>{const j=e.target.dataset.j;if(j==null)return;const{s}=theoSes();TP.pick[s.id][j]=+e.target.value;renderTheo()});
-$('#tslot').addEventListener('change',renderTheo);
-$('#tbest').addEventListener('click',()=>{const{s}=theoSes();if(s){TP.pick[s.id]={};renderTheo()}});
-function theoStop(){if(!TP.on)return;TP.on=false;if(TP.V){vPause(TP.V);TP.V.el.querySelector('.ov').textContent=''}$('#tplay').textContent='▶ 播放理論圈'}
-const TV={v:$('#tvid'),el:$('#tbox')};TV.v.volume=.2;
-$('#tplay').addEventListener('click',async()=>{if(TP.on){theoStop();return}const{V,L,s}=theoSes();if(!s||vOff(V)==null){renderTheo();return}
- VS.forEach(o=>vPause(o));const laps=theoLaps(s),P=TP.pick[s.id],o=vOff(V);let acc=0;
- TP.segs=Array.from({length:s.nsec},(_,j)=>{const l=laps.find(x=>x.n===P[j]),pre=l.secs.slice(0,j).reduce((a,b)=>a+b,0),a=o+lapStart(l)+pre,seg={l,j,a,b:a+l.secs[j],pre,acc};acc+=l.secs[j];return seg});
- if(TV.src!==V.url){TV.src=V.url;TV.v.src=V.url;if(TV.v.readyState<1)await new Promise(r=>TV.v.addEventListener('loadedmetadata',r,{once:true}))}
- TP.tot=acc;TP.V=TV;TP.k=0;TP.on=true;S.pin=false;setT(TV,TP.segs[0].a);TV.v.playbackRate=+$('#vrate').value;vPlay(TV).catch(()=>{});$('#tplay').textContent='■ 停止';theoTick()});
-function theoTick(){if(!TP.on)return;const V=TP.V,c=V.v.currentTime;let g=TP.segs[TP.k];
- if(!V.v.seeking&&c>=g.b-.02){TP.k++;if(TP.k>=TP.segs.length){if($('#tloop').checked)TP.k=0;else{theoStop();return}}g=TP.segs[TP.k];setT(V,g.a);if(V.v.paused)vPlay(V).catch(()=>{})}
- if(V.v.paused&&!V.v.seeking&&performance.now()>(V.ownPP||0)){theoStop();return}
- const tl=Math.max(0,Math.min(g.l.secs[g.j],c-g.a)),tin=g.pre+tl,L=g.l;
- S.cur=S.ax==='t'?g.acc+tl:(L.x?interp(L.D.t,L.x,tin):interp(L.D.t,L.D.d,tin)*(lapById(S.ref).D.len/L.D.len));S._sc=S.cur;
- TP.ovL=L;TP.ovT=tin;TP.ovAcc=g.acc+tl;TP.ovJ=g.j;
- V.el.querySelector('.ov').textContent=`理論圈 S${g.j+1} · 第 ${g.l.n} 圈 · ${fmt(g.acc+tl)} / ${fmt(TP.tot)}`;
- if(performance.now()-lastDraw>50){lastDraw=performance.now();draw()}requestAnimationFrame(theoTick)}
 
 const ICW=w=>`<svg width="22" height="14" viewBox="0 0 22 14" aria-hidden="true"><rect x="1" y="1" width="20" height="12" rx="2" fill="none" stroke="currentColor" stroke-width="1.6"/><rect x="3" y="3" width="${(16*w/6).toFixed(1)}" height="8" rx="1" fill="currentColor"/></svg>`,
  ICMIN='<svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M2 7h10" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>',
@@ -588,7 +690,7 @@ function flip(fn){const P=[...document.querySelectorAll('.pn')],F=new Map(P.map(
   p.animate([{transform:`translate(${dx}px,${dy}px)`,transformOrigin:'top left'},{transform:'none',transformOrigin:'top left'}],{duration:260,easing:'cubic-bezier(.2,.8,.2,1)'})}}
 function updPn(p){p.style.gridColumn=`span ${p.dataset.w}`;const w=p.querySelector('.pw'),W=[2,3,4,6],nx=W[(W.indexOf(+p.dataset.w)+1)%4];w.innerHTML=ICW(+p.dataset.w);w.title=w.ariaLabel=`寬度 ${WL[p.dataset.w]}，點一下改為 ${WL[nx]}`;const m=p.classList.contains('min'),b=p.querySelector('.pm');b.innerHTML=m?ICMAX:ICMIN;b.title=b.ariaLabel=m?'展開':'收合'}
 const SIDE=$('#side');function sideFull(){document.body.classList.toggle('sideempty',!SIDE.querySelector('.pn'))}
-function applyLY(){(LY.order||[]).forEach(id=>{const p=document.querySelector(`.pn[data-p="${id}"]`);if(p)VIZ.append(p)});(LY.sideOrder||[]).forEach(id=>{const p=document.querySelector(`.pn[data-p="${id}"]`);if(p)SIDE.append(p)});sideFull();
+function applyLY(){if(LY.order&&!LY.order.includes('g3')&&!(LY.sideOrder||[]).includes('g3'))LY.order.splice(Math.max(LY.order.indexOf('map'),LY.order.indexOf('gg'))+1,0,'g3');(LY.order||[]).forEach(id=>{const p=document.querySelector(`.pn[data-p="${id}"]`);if(p)VIZ.append(p)});(LY.sideOrder||[]).forEach(id=>{const p=document.querySelector(`.pn[data-p="${id}"]`);if(p)SIDE.append(p)});sideFull();
  VIZ.querySelectorAll('.pn').forEach(p=>{const id=p.dataset.p;if(LY.w&&LY.w[id])p.dataset.w=LY.w[id];p.classList.toggle('min',!!(LY.min&&LY.min[id]));updPn(p)});}
 document.addEventListener('click',e=>{const p=e.target.closest('.pn');if(!p||!e.target.closest('.ph'))return;const id=p.dataset.p;
  if(e.target.closest('.pw')){const W=[2,3,4,6];flip(()=>{p.dataset.w=W[(W.indexOf(+p.dataset.w)+1)%W.length];updPn(p)});LY.w=LY.w||{};LY.w[id]=p.dataset.w}
@@ -603,12 +705,12 @@ document.addEventListener('click',e=>{const p=e.target.closest('.pn');if(!p||!e.
  document.addEventListener('pointerdown',e=>{const h=e.target.closest('.hd');if(!h)return;e.preventDefault();dr=h.closest('.pn');dr.classList.add('drag');document.body.classList.add('dragging');h.setPointerCapture(e.pointerId);px=e.clientX;py=e.clientY;requestAnimationFrame(tick)});
  document.addEventListener('pointermove',e=>{if(!dr)return;px=e.clientX;py=e.clientY});
  const end=()=>{if(!dr)return;dr.classList.remove('drag');document.body.classList.remove('dragging');dr=null;SIDE.classList.remove('dropok');sideFull();LY.order=[...VIZ.querySelectorAll('.pn')].map(p=>p.dataset.p);LY.sideOrder=[...SIDE.querySelectorAll('.pn')].map(p=>p.dataset.p);saveLY();draw()};document.addEventListener('pointerup',end);document.addEventListener('pointercancel',end)}
-$('#lyreset').addEventListener('click',()=>{const keep={onlySel:LY.onlySel};setH('map',null);setH('gg',null);LY=keep;saveLY();DEF.forEach(([id,w,c])=>{const p=document.querySelector(`.pn[data-p="${id}"]`);p.dataset.w=w;$('#'+c).append(p)});applyLY();renderSide();draw()});
+$('#lyreset').addEventListener('click',()=>{const keep={onlySel:LY.onlySel};setH('map',null);setH('gg',null);setH('g3',null);LY=keep;saveLY();DEF.forEach(([id,w,c])=>{const p=document.querySelector(`.pn[data-p="${id}"]`);p.dataset.w=w;$('#'+c).append(p)});applyLY();renderSide();draw()});
 function setH(id,h){const c=$('#'+id);LY.h=LY.h||{};if(h==null){delete LY.h[id];c.style.height='';c.style.aspectRatio='';c.style.maxHeight=''}else{h=Math.max(140,Math.min(Math.round(innerHeight*.92),h));LY.h[id]=h;c.style.height=h+'px';c.style.maxHeight='none';if(id==='gg')c.style.aspectRatio='auto'}saveLY();syncTools();draw()}
 {let rz=null;document.addEventListener('pointerdown',e=>{const h=e.target.closest('.rz');if(!h)return;e.preventDefault();const c=$('#'+h.dataset.rz);rz={id:h.dataset.rz,y:e.clientY,h0:c.clientHeight,el:h};h.classList.add('on');h.setPointerCapture(e.pointerId)});
  document.addEventListener('pointermove',e=>{if(rz)setH(rz.id,rz.h0+e.clientY-rz.y)});
  const up=()=>{if(rz){rz.el.classList.remove('on');rz=null}};document.addEventListener('pointerup',up);document.addEventListener('pointercancel',up)}
-for(const id of['map','gg'])if(LY.h&&LY.h[id])setH(id,LY.h[id]);
+for(const id of['map','gg','g3'])if(LY.h&&LY.h[id])setH(id,LY.h[id]);
 applyLY();try{if(LY.govsz)$('#govsz').value=LY.govsz}catch(e){}$('#govsz').addEventListener('change',e=>{LY.govsz=e.target.value;saveLY()});if(LY.gfix===false)S.gfix=false;syncTools();if(Array.isArray(LY.chOn))S.on=LY.chOn.filter(k=>CH.some(c=>c.k===k));
 // fullscreen with a theater fallback
 function fsExit(){const t=document.querySelector('.theater');if(t){t.classList.remove('theater');document.body.style.overflow=''}fsLabels();draw()}
@@ -680,66 +782,101 @@ function gaugeDraw(x,W,H,L,t,o={}){x.save();
  // map (bottom-right), outline only
  const ms=Math.min(210*s,H*.36),mx=W-pad-ms,my=base-ms;
  // speed trace (bottom-center)
- const tx0=gcx+gr+40*s,tx1=mx-30*s,th=120*s,ty1=base-8*s,ty0=ty1-th,T=D.t[D.n-1];
+ const tx0=gcx+gr+40*s,tx1=mx-30*s,th=120*s,ty1=base-8*s,ty0=ty1-th,T=D.t[D.n-1],RC='#5ad1ff';
  if(tx1-tx0>120*s){const X=tt2=>tx0+tt2/T*(tx1-tx0),lo=30,hi=100,Y=vv=>ty1-(Math.max(lo,Math.min(hi,vv))-lo)/(hi-lo)*th;x.lineWidth=1;x.strokeStyle='rgba(255,255,255,.18)';
   for(const g of[40,60,80,100]){x.beginPath();x.moveTo(tx0,Y(g));x.lineTo(tx1,Y(g));x.stroke();sh(true);txt(g,tx0-6*s,Y(g),`600 ${11*s}px Barlow,sans-serif`,'rgba(255,255,255,.7)','right');sh(false)}
-  sh(true);txt('時速 · KM/H',tx0,ty0-12*s,`700 ${12*s}px Barlow,sans-serif`,'rgba(255,255,255,.85)');sh(false);
+  sh(true);txt('時速 · KM/H',tx0,ty0-12*s,`700 ${12*s}px Barlow,sans-serif`,'rgba(255,255,255,.85)');txt('轉速 · RPM',tx1,ty0-12*s,`700 ${12*s}px Barlow,sans-serif`,RC,'right');sh(false);
   for(let i=1;i<D.n;i++)if(D.sec[i]!==D.sec[i-1]){const sx2=X(D.t[i]);x.strokeStyle='rgba(255,255,255,.35)';x.beginPath();x.moveTo(sx2,ty0);x.lineTo(sx2,ty1);x.stroke();sh(true);txt('S'+D.sec[i],sx2+4*s,ty0+10*s,`700 ${11*s}px Barlow,sans-serif`,'rgba(255,255,255,.8)');sh(false)}
   const ic=bs(D.t,tt);x.beginPath();x.moveTo(X(0),ty1);for(let i=0;i<=ic;i++)x.lineTo(X(D.t[i]),Y(D.spd[i]));x.lineTo(X(tt),Y(v));x.lineTo(X(tt),ty1);x.closePath();
   const gd=x.createLinearGradient(0,ty0,0,ty1);gd.addColorStop(0,'rgba(255,122,26,.75)');gd.addColorStop(1,'rgba(255,122,26,.15)');x.fillStyle=gd;x.fill();
   x.lineWidth=1.6*s;x.strokeStyle='rgba(255,255,255,.75)';x.beginPath();for(let i=0;i<D.n;i++){i?x.lineTo(X(D.t[i]),Y(D.spd[i])):x.moveTo(X(D.t[i]),Y(D.spd[i]))}x.stroke();
   x.strokeStyle=OR;x.lineWidth=2.4*s;x.beginPath();for(let i=0;i<=ic;i++){i?x.lineTo(X(D.t[i]),Y(D.spd[i])):x.moveTo(X(D.t[i]),Y(D.spd[i]))}x.lineTo(X(tt),Y(v));x.stroke();
-  x.strokeStyle='#fff';x.lineWidth=2*s;x.beginPath();x.moveTo(X(tt),ty0);x.lineTo(X(tt),ty1);x.stroke();sh(true);txt(Math.round(v),X(tt),ty0-1*s,`700 ${15*s}px ${F}`,'#fff','center');sh(false)}
+  {let rl=1e9,rh=0;for(let i=0;i<D.n;i++)if(isFinite(D.rpm[i])&&D.rpm[i]>0){rl=Math.min(rl,D.rpm[i]);rh=Math.max(rh,D.rpm[i])}
+   if(rh>rl){rl=Math.floor(rl/1000)*1000;rh=Math.ceil(rh/1000)*1000;const YR=r2=>ty1-(Math.max(rl,Math.min(rh,r2))-rl)/(rh-rl)*th;
+    sh(true);for(const g of[rl,rh])txt((g/1000)+'k',tx1+6*s,YR(g),`600 ${11*s}px Barlow,sans-serif`,RC,'left');sh(false);
+    x.lineWidth=1.3*s;x.strokeStyle='rgba(90,209,255,.4)';x.beginPath();for(let i=0;i<D.n;i++){i?x.lineTo(X(D.t[i]),YR(D.rpm[i])):x.moveTo(X(D.t[i]),YR(D.rpm[i]))}x.stroke();
+    x.lineWidth=2*s;x.strokeStyle=RC;x.beginPath();for(let i=0;i<=ic;i++){i?x.lineTo(X(D.t[i]),YR(D.rpm[i])):x.moveTo(X(D.t[i]),YR(D.rpm[i]))}x.lineTo(X(tt),YR(rp));x.stroke();
+    x.fillStyle=RC;x.beginPath();x.arc(X(tt),YR(rp),3.5*s,0,7);x.fill()}}
+  x.strokeStyle='#fff';x.lineWidth=2*s;x.beginPath();x.moveTo(X(tt),ty0);x.lineTo(X(tt),ty1);x.stroke();sh(true);txt(Math.round(v),X(tt)-5*s,ty0-1*s,`700 ${15*s}px ${F}`,'#fff','right');txt(Math.round(rp).toLocaleString(),X(tt)+5*s,ty0-1*s,`700 ${13*s}px ${F}`,RC,'left');sh(false)}
  const mp=ovPath(L,mx,my,ms,ms);sh(true);x.lineWidth=3.2*s;x.strokeStyle='rgba(255,255,255,.92)';x.lineJoin='round';x.stroke(mp.p);sh(false);
  for(let i=1;i<D.n;i++)if(D.sec[i]!==D.sec[i-1]){const[a1x,a1y]=mp.pt(D.lat[i],D.lon[i]),[b1x,b1y]=mp.pt(D.lat[Math.min(D.n-1,i+1)],D.lon[Math.min(D.n-1,i+1)]);let nx=-(b1y-a1y),ny=b1x-a1x;const l=Math.hypot(nx,ny)||1;nx/=l;ny/=l;x.strokeStyle=OR;x.lineWidth=3*s;x.beginPath();x.moveTo(a1x-nx*8*s,a1y-ny*8*s);x.lineTo(a1x+nx*8*s,a1y+ny*8*s);x.stroke()}
  const[qx,qy]=mp.pt(interp(D.t,D.lat,tt),interp(D.t,D.lon,tt));x.fillStyle=OR;x.strokeStyle='#fff';x.lineWidth=2*s;x.beginPath();x.arc(qx,qy,7*s,0,7);x.fill();x.stroke();
  sh(true);x.textBaseline='alphabetic';txt(L.s.info.track||'',mx+ms,my-8*s,`700 ${13*s}px Barlow,sans-serif`,'rgba(255,255,255,.85)','right');sh(false);x.restore()}
 {const last=new WeakMap();const fr=()=>{requestAnimationFrame(fr);const on=$('#govon').checked,sz=$('#govsz').value;
- for(const V of VS){const c=V.el.querySelector('.gov'),L0=vLap(V),o=vOff(V),key=[on,sz,V.v.currentTime,c.clientWidth,c.clientHeight,L0&&L0.id,o].join();if(last.get(c)===key)continue;last.set(c,key);
-  if(!on||!V.url||!L0||o==null){c.getContext('2d').clearRect(0,0,c.width,c.height);continue}const[L,t]=lapAtSession(L0.s,V.v.currentTime-o);gauge(c,L,t,L?{label:`${L.s.info.driver} 第 ${L.n} 圈`,rows:secRows(L,t),delta:L.timed?bestDelta(L,t):null}:{})}
- const tc=$('#tbox .gov'),ton=$('#tgovon').checked;$('#tbox .ov').style.display=ton&&TP.on?'none':'';const tk=[ton,sz,TP.on,TP.ovT,tc.clientWidth,tc.clientHeight].join();if(last.get(tc)!==tk){last.set(tc,tk);if(!ton||!TP.on||!TP.ovL)tc.getContext('2d').clearRect(0,0,tc.width,tc.height);else{const tr=theoRows(TP.segs,TP.k,TP.ovAcc);if(0)TP.segs.map((g,k)=>{const sb=g.l.s.bsec[g.j];return k<TP.k?{n:'S'+(g.j+1),lap:g.l.n,v:g.l.secs[g.j],d:g.l.secs[g.j]-sb}:k===TP.k?{n:'S'+(g.j+1),lap:g.l.n,live:TP.ovAcc-g.acc}:{n:'S'+(g.j+1),lap:g.l.n}});gauge(tc,TP.ovL,TP.ovT,{label:`理論圈 S${TP.ovJ+1}・第 ${TP.ovL.n} 圈`,tshow:TP.ovAcc,rows:tr,delta:bestDelta(TP.ovL,TP.ovT,TP.ovAcc)})}}};requestAnimationFrame(fr)}
+ for(const V of VS){const c=V.el.querySelector('.gov'),rd=vReady(V),key=[on,sz,V.v.currentTime,c.clientWidth,c.clientHeight,V.lap,V.theo,rd&&(isT(V)?JSON.stringify(TP.pick[V.theo])+tSrc(V).o:vOff(V))].join();if(last.get(c)===key)continue;last.set(c,key);
+  if(!on||!rd){c.getContext('2d').clearRect(0,0,c.width,c.height);continue}
+  if(isT(V)){const t=slotT(V),I=slotInfo(V,t);gauge(c,I.L,I.tin,{label:`理論圈 S${I.g.j+1}・第 ${I.g.l.n} 圈`,tshow:t,rows:theoRows(I.G,I.k,t),delta:bestDelta(I.L,I.tin,t)});continue}
+  const L0=vLap(V),[L,t]=lapAtSession(L0.s,V.v.currentTime-vOff(V));gauge(c,L,t,L?{label:`${L.s.info.driver} 第 ${L.n} 圈`,rows:secRows(L,t),delta:L.timed?bestDelta(L,t):null}:{})}};requestAnimationFrame(fr)}
 
 // ---------- export video with overlay ----------
 let DLP=null;try{DLP=window.claude?.use?claude.use('downloads'):null}catch(e){}
-function renderExp(){const V=VS[+$('#xslot').value],L=vLap(V);const A=$('#xa'),B=$('#xb');if(!L){A.innerHTML=B.innerHTML='';return}
+function renderExp(){const m=$('#xslot').value,A=$('#xa'),B=$('#xb'),lab=[A,B].map(e=>e.closest('label'));
+ const V=m==='sbs'?null:VS[+m],L=V&&vLap(V),range=!!L;lab.forEach(l=>l.hidden=!range);
+ $('#xnote').textContent=m==='sbs'?'左右各錄目前選的那一圈（或理論圈），以圈內時間同步，聲音取自左邊（音量 25%）':V&&isT(V)?'匯出這邊的理論最佳圈':'';
+ if(!range){A.innerHTML=B.innerHTML='';return}
  const laps=L.s.laps.filter(l=>typeof l.n==='number').sort((a,b)=>a.n-b.n),cur=A.options.length?+A.value:L.n,curB=+B.value||L.n;
  const opt=v=>laps.map(l=>`<option value="${l.n}"${l.n===v?' selected':''}>第 ${l.n} 圈${l.timed?' '+fmt(l.time):''}</option>`).join('');const a0=laps.some(l=>l.n===cur)?cur:L.n;A.innerHTML=opt(a0);B.innerHTML=opt(B.options.length===0||!laps.some(l=>l.n===curB)?a0:Math.max(curB,a0))}
 $('#xslot').addEventListener('change',()=>{$('#xa').innerHTML='';$('#xb').innerHTML='';renderExp()});$('#xa').addEventListener('change',()=>{if(+$('#xb').value<+$('#xa').value)$('#xb').value=$('#xa').value});
 VS.forEach(V=>V.sel.addEventListener('change',()=>setTimeout(()=>{$('#xa').innerHTML='';$('#xb').innerHTML='';renderExp()})));
 const XS={busy:false,stop:false};
-async function exportClip({url,segs,ov,filename,stEl}){
+// tracks: [{url,segs:[{a,b}],ov:(videoTime,segIndex)=>{L,t,o},audio}] — one track fills the frame, two go side by side
+async function exportClip({tracks,filename,stEl}){
  const set=h=>{stEl.innerHTML=h};const dl=DLP?await DLP:null;if(!dl){set('這裡無法下載檔案（請在 claude.ai 用瀏覽器開啟這個網頁）');return}
  if(!window.MediaRecorder||!HTMLCanvasElement.prototype.captureStream){set('這個瀏覽器不支援錄製，請用 Chrome 或 Edge');return}
- XS.busy=true;XS.stop=false;VS.forEach(o=>vPause(o));if(TP.on)theoStop();
- const hv=document.createElement('video');hv.src=url;hv.playsInline=true;hv.preload='auto';await new Promise((r,j)=>{hv.onloadedmetadata=r;hv.onerror=()=>j(new Error('影片無法讀取'))});
- let W=hv.videoWidth,H=hv.videoHeight;const k=Math.min(1,1920/Math.max(W,H)*(W>=H?1:1080/1920*1.7777));W=Math.round(W*Math.min(1,1920/W,1080/H>1?1:1080/H)/2)*2;H=Math.round(hv.videoHeight*W/hv.videoWidth/2)*2;
- const cv=document.createElement('canvas');cv.width=W;cv.height=H;const x=cv.getContext('2d');const stream=cv.captureStream(30);
- let ac=null;try{ac=new AudioContext();const src=ac.createMediaElementSource(hv),dst=ac.createMediaStreamDestination();src.connect(dst);dst.stream.getAudioTracks().forEach(t=>stream.addTrack(t))}catch(e){}
- const types=['video/mp4;codecs=avc1.640028,mp4a.40.2','video/mp4;codecs=avc1,mp4a','video/mp4','video/webm;codecs=vp9,opus','video/webm'];const mt=types.find(t=>MediaRecorder.isTypeSupported(t))||'';const ext=mt.includes('mp4')?'mp4':'webm';
- const rec=new MediaRecorder(stream,{mimeType:mt||undefined,videoBitsPerSecond:12e6});const chunks=[];rec.ondataavailable=e=>{if(e.data.size)chunks.push(e.data)};
- const total=segs.reduce((a,g)=>a+(g.b-g.a),0);let done=0;
- const frame=(k2)=>{x.drawImage(hv,0,0,W,H);if(ov){const q=ov(hv.currentTime,k2);if(q&&q.L)gaugeDraw(x,W,H,q.L,q.t,{...q.o,exp:true})}};
- try{for(let k2=0;k2<segs.length&&!XS.stop;k2++){const g=segs[k2];hv.currentTime=Math.max(0,g.a);await new Promise(r=>hv.addEventListener('seeked',r,{once:true}));frame(k2);
-   if(rec.state==='inactive')rec.start(1000);else rec.resume();await hv.play();
-   await new Promise(res=>{const tick=()=>{if(XS.stop||hv.currentTime>=g.b||hv.ended){hv.pause();if(rec.state==='recording')rec.pause();res();return}frame(k2);
-     const p=(done+hv.currentTime-g.a)/total;set(`<progress value="${p.toFixed(3)}"></progress>錄製中 ${Math.round(p*100)}%（${Math.round(done+hv.currentTime-g.a)} / ${Math.round(total)} 秒）<button id="xcancel" style="min-height:30px;padding:2px 10px;font-size:13px">取消</button>`);
-     hv.requestVideoFrameCallback?hv.requestVideoFrameCallback(tick):requestAnimationFrame(tick)};tick()});done+=g.b-g.a}
-  if(rec.state!=='inactive'){await new Promise(r=>{rec.onstop=r;rec.stop()})}
- }finally{XS.busy=false;try{ac&&ac.close()}catch(e){};hv.removeAttribute('src');hv.load()}
- if(XS.stop){set('已取消');return}
+ XS.busy=true;XS.stop=false;VS.forEach(o=>vPause(o));
+ const mk=url=>{const v=document.createElement('video');v.src=url;v.playsInline=true;v.preload='auto';return v};
+ const ready=v=>new Promise((r,j)=>{if(v.readyState>=1)return r();v.onloadedmetadata=r;v.onerror=()=>j(new Error('影片無法讀取'))});
+ const seekTo=(v,t)=>new Promise(r=>{t=Math.max(0,t);if(Math.abs(v.currentTime-t)<.001&&v.readyState>=2)return r();const to=setTimeout(r,4000);v.addEventListener('seeked',()=>{clearTimeout(to);const w=()=>v.readyState>=2?r():setTimeout(w,20);w()},{once:true});v.currentTime=t});
+ // each track has two hidden players: one plays, the other waits at the start of the next jump
+ const T=tracks.map(tr=>({...tr,P:[mk(tr.url),mk(tr.url)]}));let ac=null,chunks=[],rec=null,mt='',ext='webm';
+ try{await Promise.all(T.flatMap(t=>t.P.map(ready)));let W,H;
+  if(T.length===1){const v=T[0].P[0],vw=v.videoWidth,vh=v.videoHeight,k=Math.min(1,1920/Math.max(vw,vh),1080/Math.min(vw,vh));W=Math.round(vw*k/2)*2;H=Math.round(vh*k/2)*2;T[0].box=[0,0,W,H]}
+  else{const cw=960,ar=Math.max(...T.map(t=>t.P[0].videoHeight/t.P[0].videoWidth));H=Math.min(1080,Math.round(cw*ar/2)*2);W=cw*T.length;T.forEach((t,i)=>t.box=[i*cw,0,cw,H])}
+  const cv=document.createElement('canvas');cv.width=W;cv.height=H;const x=cv.getContext('2d');x.fillStyle='#000';x.fillRect(0,0,W,H);const stream=cv.captureStream(30);
+  try{ac=new AudioContext();const dst=ac.createMediaStreamDestination();const vol=ac.createGain();vol.gain.value=.25;vol.connect(dst);const mute=ac.createGain();mute.gain.value=0;mute.connect(dst);T.forEach(t=>t.P.forEach(v=>ac.createMediaElementSource(v).connect(t.audio?vol:mute)));dst.stream.getAudioTracks().forEach(a=>stream.addTrack(a))}catch(e){}
+  const types=['video/mp4;codecs=avc1.640028,mp4a.40.2','video/mp4;codecs=avc1,mp4a','video/mp4','video/webm;codecs=vp9,opus','video/webm'];mt=types.find(t=>MediaRecorder.isTypeSupported(t))||'';ext=mt.includes('mp4')?'mp4':'webm';
+  rec=new MediaRecorder(stream,{mimeType:mt||undefined,videoBitsPerSecond:12e6});rec.ondataavailable=e=>{if(e.data.size)chunks.push(e.data)};
+  for(const t of T){const runs=[];t.segs.forEach((g,i)=>{const r=runs[runs.length-1];if(r&&Math.abs(g.a-t.segs[r.last].b)<.15){r.last=i;r.b=g.b}else runs.push({first:i,last:i,a:g.a,b:g.b})});
+   Object.assign(t,{runs,ri:0,k2:runs[0].first,cur:t.P[0],spare:t.P[1],doneT:0,fin:false,total:t.segs.reduce((a,g)=>a+(g.b-g.a),0)});
+   await seekTo(t.cur,runs[0].a);if(runs[1])seekTo(t.spare,runs[1].a)}
+  const total=Math.max(...T.map(t=>t.total));
+  const draw1=t=>{const[bx,by,bw,bh]=t.box,v=t.cur,k=Math.min(bw/v.videoWidth,bh/v.videoHeight),dw=v.videoWidth*k,dh=v.videoHeight*k,dx=bx+(bw-dw)/2,dy=by+(bh-dh)/2;x.drawImage(v,dx,dy,dw,dh);
+   if(t.ov){const q=t.ov(v.currentTime,t.k2);if(q&&q.L){x.save();x.beginPath();x.rect(dx,dy,dw,dh);x.clip();x.translate(dx,dy);gaugeDraw(x,dw,dh,q.L,q.t,{...q.o,exp:true});x.restore()}}};
+  const sep=()=>{if(T.length>1){x.fillStyle='#000';for(let i=1;i<T.length;i++)x.fillRect(i*W/T.length-2,0,4,H)}};
+  T.forEach(draw1);sep();rec.start(1000);const t0=performance.now();T.forEach(t=>t.cur.play().catch(()=>{}));let lastUi=0;
+  await new Promise(res=>{const step=()=>{if(XS.stop){res();return}const now=performance.now(),wall=(now-t0)/1000;
+    for(const t of T){if(t.fin)continue;const R=t.runs[t.ri],c=t.cur.currentTime;while(t.k2<R.last&&c>=t.segs[t.k2].b)t.k2++;
+     if(c>=R.b-.01||t.cur.ended){t.doneT+=R.b-R.a;t.ri++;if(t.ri>=t.runs.length){t.fin=true;t.cur.pause();draw1(t);continue}
+      const old=t.cur;t.cur=t.spare;t.spare=old;old.pause();t.k2=t.runs[t.ri].first;t.cur.play().catch(()=>{});if(t.runs[t.ri+1])seekTo(t.spare,t.runs[t.ri+1].a)}
+     if(T.length>1){const el=t.doneT+Math.max(0,t.cur.currentTime-t.runs[t.ri].a),d=wall-el,want=Math.abs(d)<.04?1:d>0?1.06:.94;if(t.cur.playbackRate!==want)t.cur.playbackRate=want}
+     draw1(t)}
+    sep();
+    const el=Math.max(...T.map(t=>t.fin?t.total:t.doneT+Math.max(0,t.cur.currentTime-t.runs[t.ri].a))),p=Math.min(1,el/total);
+    if(now-lastUi>250){lastUi=now;set(`<progress value="${p.toFixed(3)}"></progress>錄製中 ${Math.round(p*100)}%（${Math.round(el)} / ${Math.round(total)} 秒）<button id="xcancel" style="min-height:30px;padding:2px 10px;font-size:13px">取消</button>`)}
+    for(const t of T){if(t.fin)continue;const c=t.cur.currentTime;if(c!==t.lc){t.lc=c;t.lm=now}else if(now-(t.lm||now)>3000&&!t.kick){t.kick=1;t.cur.play().catch(()=>{})}else if(now-(t.lm||now)>8000){XS.stop=true;set('匯出失敗：影片播放停住了，請重新整理後再試一次');res();return}if(c!==t.lc2){t.lc2=c;t.kick=0}}
+    if(T.every(t=>t.fin)){res();return}
+    document.hidden?setTimeout(step,33):requestAnimationFrame(step)};step()});
+  T.forEach(t=>t.P.forEach(v=>v.pause()));if(rec.state!=='inactive')await new Promise(r=>{rec.onstop=r;rec.stop()});
+ }catch(e){XS.stop=true;set('匯出失敗：'+esc(e&&e.message||e))}
+ finally{XS.busy=false;try{ac&&ac.close()}catch(e){};T.forEach(t=>t.P.forEach(v=>{v.removeAttribute('src');v.load()}))}
+ if(XS.stop){if(!/匯出失敗/.test(stEl.textContent))set('已取消');return}
  const blob=new Blob(chunks,{type:mt||'video/webm'});set(`完成（${(blob.size/1048576).toFixed(1)} MB），請在跳出的視窗確認存檔…`);
  try{await dl.save({filename:filename+'.'+ext,data:blob});set(`已存檔：${esc(filename)}.${ext}`)}catch(e){set(e&&e.code==='declined'?'已取消存檔':'存檔失敗：'+esc(e&&e.message||e))}}
+// build one export track from a slot: a lap range (normal) or the theoretical lap, with extra seconds before/after
+function slotTrack(V,pd,a,b,govOn){
+ if(isT(V)){const src=tSrc(V),s=sesById(V.theo);if(!src)return{err:`${sideName(V)}的理論圈還沒有可用的影片（先對齊這一節）`};
+  const segs=tSegsV(V).map(g=>({...g}));segs[0].a-=pd;segs[segs.length-1].b+=pd;
+  return{url:src.url,segs,name:`${s.info.driver} 理論圈 ${fmt(theoTot(s))}`,ov:govOn?(vt,k2)=>{const g=segs[k2],tl=Math.max(0,Math.min(g.l.secs[g.j],vt-g.a0)),tin=g.pre+tl;return{L:g.l,t:tin,o:{label:`理論圈 S${g.j+1}・第 ${g.l.n} 圈`,tshow:g.acc+tl,rows:theoRows(segs,k2,g.acc+tl),delta:bestDelta(g.l,tin,g.acc+tl)}}}:null}}
+ const L=vLap(V),o=vOff(V);if(!V.url||!L||o==null)return{err:`${sideName(V)}影片要先選好圈並對齊`};
+ const s0=L.s,la=s0.laps.find(l=>l.n===(a??L.n)),lb=s0.laps.find(l=>l.n===(b??L.n));
+ return{url:V.url,segs:[{a:o+lapStart(la)-pd,b:o+lapStart(lb)+lb.time+pd}],name:`${s0.info.driver} ${s0.info.time.replace(':','')} L${la.n}${lb!==la?'-L'+lb.n:''}`,
+  ov:govOn?(vt)=>{const[Lx,t]=lapAtSession(s0,vt-o);return Lx?{L:Lx,t,o:{label:`${Lx.s.info.driver} 第 ${Lx.n} 圈`,rows:secRows(Lx,t),delta:Lx.timed?bestDelta(Lx,t):null}}:null}:null}}
 document.addEventListener('click',async e=>{if(e.target.id==='xcancel'){XS.stop=true;return}const b=e.target.closest('.xgo');if(!b||XS.busy)return;const stEl=b.parentElement.querySelector('.xst');
- const govOn=b.dataset.x==='theo'?$('#tgovon').checked:$('#govon').checked;const safe=t=>String(t).replace(/[^\p{L}\p{N} ._-]/gu,'').trim()||'kart';
- if(b.dataset.x==='slot'){const V=VS[+$('#xslot').value],L=vLap(V),o=vOff(V);if(!V.url||!L||o==null){stEl.textContent='這支影片要先選好圈並對齊';return}
-  const s0=L.s,a=+$('#xa').value,bb=+$('#xb').value,pd=+$('#xpad').value,la=s0.laps.find(l=>l.n===a),lb=s0.laps.find(l=>l.n===bb);
-  const st=o+lapStart(la)-pd,en=o+lapStart(lb)+lb.time+pd;
-  await exportClip({url:V.url,segs:[{a:st,b:en}],filename:safe(`${s0.info.driver} ${s0.info.time.replace(':','')} L${a}${bb!==a?'-L'+bb:''}`),stEl,
-   ov:govOn?(vt)=>{const[Lx,t]=lapAtSession(s0,vt-o);return Lx?{L:Lx,t,o:{label:`${Lx.s.info.driver} 第 ${Lx.n} 圈`,rows:secRows(Lx,t),delta:Lx.timed?bestDelta(Lx,t):null}}:null}:null})}
- else{const{V,s}=theoSes();if(!s||vOff(V)==null||!V.url){stEl.textContent='先在影片分析區選好影片並對齊';return}
-  const laps=theoLaps(s),P=TP.pick[s.id]||{},o=vOff(V);let acc=0;const segs=Array.from({length:s.nsec},(_,j)=>{const l=laps.find(x2=>x2.n===P[j])||laps.reduce((a2,b2)=>b2.secs[j]<a2.secs[j]?b2:a2),pre=l.secs.slice(0,j).reduce((a2,b2)=>a2+b2,0),a2=o+lapStart(l)+pre,g={l,j,a:a2,b:a2+l.secs[j],pre,acc};acc+=l.secs[j];return g});
-  await exportClip({url:V.url,segs,filename:safe(`${s.info.driver} 理論圈 ${fmt(acc)}`),stEl,
-   ov:govOn?(vt,k2)=>{const g=segs[k2],tl=Math.max(0,Math.min(g.l.secs[g.j],vt-g.a)),tin=g.pre+tl;return{L:g.l,t:tin,o:{label:`理論圈 S${g.j+1}・第 ${g.l.n} 圈`,tshow:g.acc+tl,rows:theoRows(segs,k2,g.acc+tl),delta:bestDelta(g.l,tin,g.acc+tl)}}}:null})}});
+ const govOn=$('#govon').checked,safe=t=>String(t).replace(/[^\p{L}\p{N} ._-]/gu,'').trim()||'kart',m=$('#xslot').value,pd=+$('#xpad').value;
+ if(m==='sbs'){const tr=VS.map((V,i)=>({...slotTrack(V,pd,null,null,govOn),audio:i===0}));const bad=tr.find(t=>t.err);if(bad){stEl.textContent=bad.err;return}
+  await exportClip({tracks:tr,filename:safe(`${tr[0].name} vs ${tr[1].name}`),stEl});return}
+ const V=VS[+m],t=slotTrack(V,pd,isT(V)?null:+$('#xa').value,isT(V)?null:+$('#xb').value,govOn);if(t.err){stEl.textContent=t.err;return}
+ await exportClip({tracks:[{...t,audio:true}],filename:safe(t.name),stEl})});
 renderChips();renderSide();
 (async()=>{try{const r=await fetch('samples.json');const j=await r.json();for(const f of j){const b=Uint8Array.from(atob(f.b64),c=>c.charCodeAt(0));await loadBuf(b.buffer,f.name)}
  S.sample=true;const bests=S.ses.map(s=>s.best).sort((a,b)=>a.time-b.time);bests.forEach((L,i)=>addSel(L,i===0));S.cur=null;status('範例：兩位車手同日於同一賽道的資料');refresh()}catch(e){status('拖入你的 .alf2 檔開始分析');refresh()}})();
