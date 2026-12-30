@@ -4,10 +4,17 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Alfano 數據分析</title>
-<meta name="claude:search" content="在瀏覽器中讀取 Alfano 7 圈速記錄器 .alf2 檔的卡丁車數據分析工具。拖入檔案後可看圈速與分段表、依速度著色的賽道圖、可旋轉的 3D 賽道與跟車視角、速度轉速 G 值水溫曲線、與基準圈的時間差，以及 G-G 圖。類似賽車遙測檢視器或 data logger 分析軟體，資料只在本機處理。">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<meta name="description" content="在瀏覽器中讀取 Alfano 7 圈速記錄器 .alf2 檔的卡丁車數據分析工具。拖入檔案後可看圈速與分段表、依速度著色的賽道圖、可旋轉的 3D 賽道與跟車視角、速度轉速 G 值水溫曲線、與基準圈的時間差，以及 G-G 圖。類似賽車遙測檢視器或 data logger 分析軟體，資料只在本機處理。">
+<meta name="theme-color" content="#d7261e">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <style>
+@font-face{font-family:'Barlow';font-weight:400;font-display:swap;src:url(fonts/barlow-latin-400-normal.woff2) format('woff2')}
+@font-face{font-family:'Barlow';font-weight:500;font-display:swap;src:url(fonts/barlow-latin-500-normal.woff2) format('woff2')}
+@font-face{font-family:'Barlow';font-weight:600;font-display:swap;src:url(fonts/barlow-latin-600-normal.woff2) format('woff2')}
+@font-face{font-family:'Barlow Condensed';font-weight:600;font-display:swap;src:url(fonts/barlow-condensed-latin-600-normal.woff2) format('woff2')}
+@font-face{font-family:'Barlow Condensed';font-weight:700;font-display:swap;src:url(fonts/barlow-condensed-latin-700-normal.woff2) format('woff2')}
 :root{color-scheme:light dark;--bg:light-dark(#f2f2ee,#111316);--pn:light-dark(#fff,#1a1d21);--ink:light-dark(#15171a,#ecebe6);--mu:light-dark(#5d626a,#979da5);--ln:light-dark(#dddcd5,#2a2f35);--acc:#d7261e;--hi:light-dark(#fde9e7,#3a1715);--pb:light-dark(#efe3ff,#2e2140);--pbi:light-dark(#6a2bc2,#c9a2ff)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
@@ -25,15 +32,18 @@ button:focus-visible,.btn:focus-within{outline:3px solid var(--acc);outline-offs
 .top .in{display:flex;flex-wrap:wrap;gap:6px 16px;align-items:center}
 .top h1{font-size:24px;white-space:nowrap}
 .top .act{display:flex;gap:6px;flex-wrap:wrap;margin-left:auto}.top .btn{min-height:34px;padding:4px 12px;font-size:14px}
-.top .btn{background:#fff;color:#15171a;border:0}
+.top .btn{background:#fff;color:#15171a;border:0}.top label.btn{display:inline-flex;align-items:center}
 .top .btn.g{background:transparent;color:#fff;border:1px solid #ffffff99}
 .top input{position:absolute;opacity:0;width:1px;height:1px}
 #status{font-size:13px;opacity:.92;flex:1 1 200px}
+#vask{padding:10px max(12px,calc((100% - 1600px)/2));background:var(--pn);border-bottom:1px solid var(--ln);font-size:14px}
+#vask .r{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;padding:3px 0}#vask .r span{overflow-wrap:anywhere}#vask button{min-height:34px;padding:4px 12px;font-size:14px}#vask .pl{background:var(--acc);color:#fff;border-color:var(--acc)}#vask .e{color:var(--acc);font-weight:600}
 </style>
 <header class="top"><div class="in">
-<h1>Alfano 數據分析</h1><div id="status">讀取範例資料中…</div>
-<div class="act"><label class="btn">開啟 .alf2 檔<input id="fi" type="file" accept=".alf2,.zip" multiple></label><button class="btn g" id="lyreset">重設版面</button><button class="btn g" id="clr">清除全部</button></div>
+<h1>Alfano 數據分析</h1><div id="status">讀取中…</div>
+<div class="act"><label class="btn">開啟 .alf2 檔<input id="fi" type="file" accept=".alf2,.zip" multiple></label><button class="btn g" id="bkout" title="把數據與設定存成一個 JSON 檔">匯出備份</button><label class="btn g" title="讀入先前匯出的 JSON 備份檔">匯入備份<input id="bkin" type="file" accept=".json,application/json"></label><button class="btn g" id="lyreset">重設版面</button><button class="btn g" id="clr">清除全部</button></div>
 </div></header>
+<div id="vask" role="region" aria-label="重新載入上次的影片" hidden></div>
 
 <style>
 .app{display:grid;gap:12px;padding:12px max(12px,calc((100% - 1600px)/2))}
@@ -151,12 +161,12 @@ td.pb{background:var(--pb);color:var(--pbi);font-weight:600}
 </section>
 </main>
 <footer class="lim"><details><summary>已知限制與說明</summary><ul>
-<li>檔案只在你的瀏覽器裡處理，不會上傳。</li>
+<li>檔案只在你的瀏覽器裡處理，不會上傳。匯入的數據會存在這個瀏覽器裡；清除瀏覽資料或換電腦就會不見，請定期「匯出備份」。</li>
 <li>GPS 約有 1–2 m 誤差，不同時段的資料可能整體漂移數公尺（「GPS 校正」會扣除整體平移，但無法消除單點誤差）。</li>
 <li>數據為 10 Hz：煞車點約 ±0.1 秒或 ±2–3 m。3D 賽道的走線另外加入檔案裡 50 毫秒前的 GPS 點，等於 20 Hz。</li>
 <li>檔案裡的高度以 10 m 為一階記錄，無法看出賽道起伏，所以 3D 賽道的路面是平的，高度代表你選的數據。</li>
-<li>H.265（HEVC）影片要靠電腦的硬體解碼：Chrome 在不支援的電腦上會「有聲音、沒畫面」，這時請改用 Edge（Windows 需安裝 HEVC 視訊延伸模組）或先把影片轉成 H.264。影片不會被保存，每次開啟都要重新選擇與對齊。</li>
-<li>網頁不能連到外部網站（例如 Speedhive），外部資料請先自行匯出成檔案再載入。</li>
+<li>H.265（HEVC）影片要靠電腦的硬體解碼：Chrome 在不支援的電腦上會「有聲音、沒畫面」，這時請改用 Edge（Windows 需安裝 HEVC 視訊延伸模組）或先把影片轉成 H.264。影片本身不會被保存；Chrome／Edge 電腦版會記住檔案位置，下次開啟時詢問是否重新載入，其他瀏覽器要重新選擇。同一支影片的對齊會自動還原。</li>
+<li>這個網頁不會連到外部網站（例如 Speedhive），外部資料請先自行匯出成檔案再載入。</li>
 </ul></details></footer>
 <div id="drop">放開以載入 .alf2 檔</div>
 
@@ -213,8 +223,8 @@ function parseLap(text,ms){
  D.len=D.d[N-1]||1;return D;
 }
 
-function parseSession(F,fname){
- const K=Object.keys(F);const sid=Math.random().toString(36).slice(2,8);
+function parseSession(F,fname,sid){
+ const K=Object.keys(F);
  const info={file:fname,driver:'',track:'',date:'',time:'',sn:''};const summ={};let nsec=0;
  const sk=K.find(k=>/^SN\d+.*\.csv$/i.test(k));
  if(sk){const ls=F[sk].split(/\r?\n/).filter(l=>l.trim());const h=ls[0].split(',');
@@ -237,11 +247,37 @@ function parseSession(F,fname){
  return s;
 }
 
-async function loadBuf(buf,name){const F=await unzip(buf);const s=parseSession(F,name);if(!s.laps.length)throw new Error(name+' 裡沒有圈數資料');S.ses.push(s);return s}
+// ---------- local storage (IndexedDB) ----------
+// sessions: {id,name,addedAt,buf,setup} — buf is the original .alf2 file; setup is reserved for kart settings (no UI yet) and is kept by backups
+// kv: 'state' (selection), 'aligns' (video name|size -> {session id: offset}), 'video0'/'video1' (file handles)
+const DB={p:null,
+ open(){return this.p||(this.p=new Promise((ok,no)=>{const r=indexedDB.open('kart-analyzer',1);r.onupgradeneeded=()=>{r.result.createObjectStore('sessions',{keyPath:'id'});r.result.createObjectStore('kv')};
+  r.onsuccess=()=>{r.result.onversionchange=()=>r.result.close();ok(r.result)};r.onerror=()=>no(r.error)}))},
+ async tx(st,mode,fn){const db=await this.open();return new Promise((ok,no)=>{const t=db.transaction(st,mode),q=fn(t);t.oncomplete=()=>ok(q&&q.result);t.onabort=t.onerror=()=>no(t.error||new Error('儲存失敗'))})},
+ all(){return this.tx('sessions','readonly',t=>t.objectStore('sessions').getAll())},
+ addSes(list){return this.tx('sessions','readwrite',t=>{list.forEach(r=>t.objectStore('sessions').put(r))})},
+ delSes(id){return this.tx('sessions','readwrite',t=>{t.objectStore('sessions').delete(id)})},
+ get(k){return this.tx('kv','readonly',t=>t.objectStore('kv').get(k))},
+ set(k,v){return this.tx('kv','readwrite',t=>{t.objectStore('kv').put(v,k)})},
+ del(k){return this.tx('kv','readwrite',t=>{t.objectStore('kv').delete(k)})},
+ clear(){return this.tx(['sessions','kv'],'readwrite',t=>{t.objectStore('sessions').clear();t.objectStore('kv').clear()})}};
+const quiet=p=>p.catch(e=>console.warn('storage',e));
+// id from the file's content, so the same file is never stored twice and saved selections and alignments stay valid
+function fileId(buf){let a=0xdeadbeef,b=0x41c6ce57;for(const c of new Uint8Array(buf)){a=Math.imul(a^c,2654435761);b=Math.imul(b^c,1597334677)}
+ a=Math.imul(a^a>>>16,2246822507)^Math.imul(b^b>>>13,3266489909);b=Math.imul(b^b>>>16,2246822507)^Math.imul(a^a>>>13,3266489909);return 's'+(a>>>0).toString(36)+(b>>>0).toString(36)+buf.byteLength.toString(36)}
+async function parseBuf(buf,name){const s=parseSession(await unzip(buf),name,fileId(buf));if(!s.laps.length)throw new Error(name+' 裡沒有圈數資料');return s}
+async function loadBuf(buf,name){const s=await parseBuf(buf,name),old=sesById(s.id);if(old)return old;S.ses.push(s);return s}
+function dropSample(){if(S.sample){S.ses=[];S.sel=[];S.col={};S.ref=null;S.sample=false}}
+let booted=false;
+function saveState(){if(!booted||S.sample)return;quiet(DB.set('state',{sel:S.sel,ref:S.ref,col:S.col,pick:TP.pick,slots:VS.map(V=>({lap:V.lap,theo:V.theo}))}))}
 async function loadFiles(list){
- const ok=[];if(S.sample){S.ses=[];S.sel=[];S.ref=null;S.sample=false}
- for(const f of list){try{status('讀取 '+f.name+'…');ok.push(await loadBuf(await f.arrayBuffer(),f.name))}catch(e){status('無法讀取 '+f.name+'：'+e.message);console.error(e)}}
- if(ok.length){for(const s of ok)addSel(s.best,!S.ref);status('已載入 '+ok.map(s=>s.label).join('、'));S.view=null;refresh()}
+ const bk=list.find(f=>/\.json$/i.test(f.name));if(bk){importBackup(bk);return}
+ await boot;const ok=[],bad=[],rec=[];
+ for(const f of list){try{status('讀取 '+f.name+'…');const buf=await f.arrayBuffer(),s=await parseBuf(buf,f.name);dropSample();const old=sesById(s.id);if(!old){S.ses.push(s);rec.push({id:s.id,name:f.name,addedAt:Date.now()+rec.length,buf,setup:null})}ok.push(old||s)}catch(e){bad.push(f.name+'：'+e.message);console.error(e)}}
+ if(ok.length){for(const s of ok)addSel(s.best,!S.ref);S.view=null;refresh()}
+ let msg=ok.length?'已載入 '+ok.map(s=>s.label).join('、'):'';
+ if(rec.length)try{await DB.addSes(rec);navigator.storage?.persist?.().catch(()=>{})}catch(e){msg+='（無法保存在瀏覽器，下次要重新匯入：'+(e&&e.message||e)+'）'}
+ if(bad.length)msg+=(msg?'；':'')+'無法讀取 '+bad.join('；');if(msg)status(msg)
 }
 function allLaps(){return S.ses.flatMap(s=>s.laps)}
 const lapById=id=>allLaps().find(l=>l.id===id);
@@ -452,7 +488,7 @@ function readout(){
  $('#cbar').innerHTML=L.length?(`<b>${c==null?'將游標移到圖表上':axl(c)}</b>${S.pin?'<span style="color:var(--acc)">已鎖定游標（點圖表解鎖）</span>':''}`+L.map(l=>`<span><span class="sw" style="background:${col(l)};border-color:${col(l)}"></span>${esc(lapName(l))} ${fmt(l.time)}${S.ref===l.id?' ★':''}${c!=null?(S.ax==='t'?' · '+Math.round(interp(l.D.t,l.D.d,c))+' m':' · '+fmt(interp(l.x,l.D.t,c))):''}</span>`).join('')):'';
  for(const ch of CH){const e=$('#rv-'+ch.k);if(!e)continue;e.innerHTML=c==null?'':L.map(l=>{let v=interp(xa(l),arr(l,ch.k),c);return `<span style="color:${col(l)};font-weight:600">${ch.k==='delta'&&v>0?'+':''}${isFinite(v)?v.toFixed(ch.f):'–'}</span>`}).join(' ')}
 }
-let raf=0;function draw(){if(raf)return;raf=requestAnimationFrame(()=>{raf=0;if(!sel().length||!S.view){$('#cbar').innerHTML='';return}drawMap();drawGG();drawG3();document.querySelectorAll('#charts canvas').forEach(drawChart);readout();if(typeof VS!=='undefined')VS.forEach(alignLabel);if(!playing()&&S.cur!==S._sc){S._sc=S.cur;syncVideos()}})}
+let raf=0;function draw(){if(raf)return;raf=requestAnimationFrame(()=>{raf=0;if(!sel().length||!S.view){$('#cbar').innerHTML='';for(const q of['#map','#gg','#g3'])canvasCtx($(q));return}drawMap();drawGG();drawG3();document.querySelectorAll('#charts canvas').forEach(drawChart);readout();if(typeof VS!=='undefined')VS.forEach(alignLabel);if(!playing()&&S.cur!==S._sc){S._sc=S.cur;syncVideos()}})}
 function secTimes(L){const n=L.s.nsec;if(L.theo)return L.s.bsec;if(L.secs.length&&L.secs.every(v=>v>0))return L.secs;
  const D=L.D,b=[0];for(let i=1;i<D.n;i++)if(D.sec[i]!==D.sec[i-1])b.push(D.t[i]);b.push(L.time);return b.slice(1).map((v,j)=>v-b[j])}
 function renderSect(){const L=sel(),R=lapById(S.ref),el=$('#sct');if(!L.length||!R){el.innerHTML='';return}
@@ -515,7 +551,7 @@ $('#anases').addEventListener('change',e=>{S.anaSid=e.target.value;renderAna()})
 $('#ana').addEventListener('click',e=>{const b=e.target.closest('[data-cmp]');if(!b)return;const s=S.ses.find(x=>x.id===S.anaSid),A=analyze(s),c=A.secs[+b.dataset.cmp];
  S.sel=[A.F.id,c.B.id];S.col={};S.sel.forEach((id,i)=>S.col[id]=i);S.ref=A.F.id;S.view=null;if(S.ax!=='d')S.ax='d';refresh();S.view=[Math.max(0,c.a-20),Math.min(A.F.D.len,c.b+20)];S.cur=null;draw();
  const ch=document.querySelector('.pn[data-p="charts"]');if(ch){ch.classList.remove('min');updPn(ch);ch.scrollIntoView({behavior:RM.matches?'auto':'smooth',block:'start'})}});
-function refresh(){prep();renderSide();renderSec();renderChips();renderSect();renderSlots();renderAna();draw()}
+function refresh(){prep();renderSide();renderSec();renderChips();renderSect();renderSlots();renderAna();draw();saveState()}
 const ro2=new ResizeObserver(()=>draw());
 
 function bindChart(cv){
@@ -551,15 +587,15 @@ document.querySelector('.mtools').addEventListener('click',e=>{const b=e.target.
 syncTools();
 $('#side').addEventListener('change',e=>{if(e.target.id==='onlysel'){LY.onlySel=e.target.checked;saveLY();renderSide()}});
 $('#side').addEventListener('click',e=>{const c=e.target.closest('[data-col]');if(c){LY.ses=LY.ses||{};LY.ses[c.dataset.col]=!LY.ses[c.dataset.col];saveLY();renderSide();return}
- if(e.target.id==='sescol'){const all=S.ses.every(s=>LY.ses&&LY.ses[s.label]);LY.ses={};if(!all)S.ses.forEach(s=>LY.ses[s.label]=true);saveLY();renderSide();return}const rm=e.target.closest('[data-rm]');if(rm){const id=rm.dataset.rm;S.ses=S.ses.filter(s=>s.id!==id);S.sel=S.sel.filter(x=>!x.startsWith(id+'-'));if(!lapById(S.ref)){S.ref=S.sel[0]||(S.ses[0]&&S.ses[0].best.id)||null;if(S.ref&&!S.sel.includes(S.ref))S.sel.push(S.ref)}S.view=null;S.cur=null;refresh();return}
+ if(e.target.id==='sescol'){const all=S.ses.every(s=>LY.ses&&LY.ses[s.label]);LY.ses={};if(!all)S.ses.forEach(s=>LY.ses[s.label]=true);saveLY();renderSide();return}const rm=e.target.closest('[data-rm]');if(rm){const id=rm.dataset.rm;if(!S.sample){if(!confirm('移除「'+sesById(id).label+'」？存在這個瀏覽器裡的這份數據也會一起刪除。'))return;quiet(DB.delSes(id))}S.ses=S.ses.filter(s=>s.id!==id);S.sel=S.sel.filter(x=>!x.startsWith(id+'-'));if(!lapById(S.ref)){S.ref=S.sel[0]||(S.ses[0]&&S.ses[0].best.id)||null;if(S.ref&&!S.sel.includes(S.ref))S.sel.push(S.ref)}S.view=null;S.cur=null;refresh();return}
  const rf=e.target.closest('[data-ref]');if(rf){const L=lapById(rf.dataset.ref);addSel(L,true);S.view=null;const f=vidFollow(L);refresh();if(f)jumpStart();return}
  const tr=e.target.closest('tr.lp');if(tr)toggle(lapById(tr.dataset.id))});
 $('#chips').addEventListener('click',e=>{const ax=e.target.closest('[data-ax]');if(ax){S.ax=ax.dataset.ax;S.view=null;S.cur=null;refresh();return}const b=e.target.closest('[data-ch]');if(!b)return;const k=b.dataset.ch;S.on=S.on.includes(k)?S.on.filter(x=>x!==k):[...S.on,k];LY.chOn=S.on;saveLY();renderChips();draw()});
 $('#secbar').addEventListener('click',e=>{const b=e.target.closest('[data-sec]');if(!b)return;const j=+b.dataset.sec,X=S.secX;const pd=S.ax==='t'?1:15;S.view=j<0?[0,axMax()]:[Math.max(0,X[j]-pd),Math.min(axMax(),X[j+1]+pd)];document.querySelectorAll('#secbar button').forEach(x=>x.classList.toggle('on',x===b));draw()});
 $('#fi').addEventListener('change',e=>{loadFiles([...e.target.files]);e.target.value=''});
-$('#clr').addEventListener('click',()=>{S.ses=[];S.sel=[];S.ref=null;S.view=null;S.cur=null;S.sample=false;status('已清除。');refresh()});
+$('#clr').addEventListener('click',()=>{if(S.ses.length&&!S.sample&&!confirm('清除全部數據？存在這個瀏覽器裡的數據、影片對齊與記住的影片都會刪除，無法復原。需要保留的話請先「匯出備份」。'))return;quiet(DB.clear());ALN={};VS.forEach(V=>V.offs={});hideAsk();S.ses=[];S.sel=[];S.ref=null;S.view=null;S.cur=null;S.sample=false;status('已清除。');refresh()});
 let dc=0;addEventListener('dragenter',e=>{e.preventDefault();dc++;$('#drop').classList.add('on')});addEventListener('dragleave',()=>{if(--dc<=0){dc=0;$('#drop').classList.remove('on')}});
-addEventListener('dragover',e=>e.preventDefault());addEventListener('drop',e=>{e.preventDefault();dc=0;$('#drop').classList.remove('on');loadFiles([...e.dataTransfer.files])});
+addEventListener('dragover',e=>e.preventDefault());addEventListener('drop',e=>{e.preventDefault();dc=0;$('#drop').classList.remove('on');if(e.dataTransfer.files.length)loadFiles([...e.dataTransfer.files])});
 matchMedia('(prefers-color-scheme: dark)').addEventListener('change',()=>{CC={};renderSide();renderSect();draw()});
 new MutationObserver(()=>{CC={};renderSide();renderSect();draw()}).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
 
@@ -598,13 +634,13 @@ function alignLabel(V){const L=vLap(V),b=V.el.querySelector('[data-a=align]'),t=
 function renderTsecs(V){const el=V.ts;if(!isT(V)){if(el.innerHTML)el.innerHTML='';return}const s=sesById(V.theo),laps=theoLaps(s),P=tPick(s);
  const h=Array.from({length:s.nsec},(_,j)=>`<label class="sg">S${j+1}<select data-j="${j}">${laps.map(l=>`<option value="${l.n}"${l.n===P[j]?' selected':''}>第 ${l.n} 圈 ${l.secs[j].toFixed(2)}${l.secs[j]===s.bsec[j]?' ★':''}</option>`).join('')}</select></label>`).join('')+`<button data-tbest>全部改回最快分段</button>`;if(el.innerHTML!==h)el.innerHTML=h}
 function vStatus(V){ensureSrc(V);alignLabel(V);V.el.classList.toggle('tmode',isT(V));renderTsecs(V);setTimeout(()=>{try{renderExp()}catch(e){}});
- const src=isT(V)?(tSrc(V)||{}).W:V;if(V.noVid&&V.v.getAttribute('src')){const c=src&&src.codec;V.st.innerHTML=`<b>這台電腦的瀏覽器解不出這支影片的畫面${c?'（編碼 '+esc(c)+'）':''}，所以只有聲音。</b>${!c||/H\.265/.test(c)?'H.265 要靠電腦的硬體解碼：':''}可以 ① 改用 Microsoft Edge 開啟這個網頁（Windows 需安裝「HEVC 視訊延伸模組」）② 在 Chrome「設定 › 系統」開啟「可用時使用圖形加速」後重開 Chrome ③ 用 HandBrake 等軟體把影片轉成 H.264 再載入`;V.st.className='st warn';return}
+ const src=isT(V)?(tSrc(V)||{}).W:V;if(V.noVid&&V.v.getAttribute('src')){const c=src&&src.codec;V.st.innerHTML=`<b>瀏覽器無法解碼此影片（多半是 H.265），請開啟 Chrome 硬體加速，或在相機改用 H.264</b>${c?'（這支影片的編碼：'+esc(c)+'）':''}<br>硬體加速：Chrome「設定 › 系統」開啟「可用時使用圖形加速」後重開。也可以改用 Microsoft Edge（Windows 需安裝「HEVC 視訊延伸模組」），或用 HandBrake 把影片轉成 H.264。`;V.st.className='st warn';return}
  if(isT(V)){const s=sesById(V.theo),src=tSrc(V);if(!src){V.st.textContent=`理論最佳圈要用 ${s.info.driver} 這一節的影片：先在任一邊選這一節某一圈的影片並完成對齊`;V.st.className='st warn';return}
   V.st.textContent=`理論最佳圈 ${fmt(theoTot(s))}，使用${src.W===V?'這支':sideName(src.W)}影片的檔案與對齊；每段用哪一圈可在下方更改`;V.st.className='st ok';return}
  const L=vLap(V);if(!V.url){V.st.textContent='尚未選擇影片';V.st.className='st';return}
  if(!L){V.st.textContent='請選擇這支影片對應的圈';V.st.className='st';return}
  const o=vOff(V);if(o==null){V.st.textContent=`尚未對齊：把影片停在車子越過起終點線、開始第 ${L.n} 圈的那一格，再按「對齊」`;V.st.className='st'}else{V.st.textContent=`已對齊 ${L.s.info.driver} 這一節（偏移 ${o.toFixed(2)} 秒）`;V.st.className='st ok'}if(V.codec)V.st.textContent+=`（影片編碼 ${V.codec}）`}
-const vStatusAll=()=>VS.forEach(vStatus);
+const vStatusAll=()=>{VS.forEach(vStatus);saveState()};
 function renderSlots(){const SL=sel().filter(l=>!l.theo),key=S.ses.map(s=>s.id).join();VS.forEach((V,i)=>{
  if(V.theo&&!sesById(V.theo))V.theo=null;
  if(!lapById(V.lap)||lapById(V.lap).theo)V.lap=(SL[i]||SL[0]||{}).id||null;
@@ -624,8 +660,12 @@ function vPlay(V){V.ownPP=performance.now()+400;return V.v.play()}
 function vPause(V){V.ownPP=performance.now()+400;V.v.pause()}
 function setT(V,T){V.ownUntil=performance.now()+400;V.v.currentTime=T}
 function vSeek(V,t){if(!vReady(V))return;const{vt,k}=slotVT(V,t);V.tk=k;const T=Math.max(0,vt);if(Math.abs(V.v.currentTime-T)<.04)return;if(V.v.seeking){V.pend=T;return}setT(V,T)}
+let ALN={};
+function setVideo(V,f){if(V.url)URL.revokeObjectURL(V.url);V.url=URL.createObjectURL(f);V.fkey=f.name+'|'+f.size;V.offs={...ALN[V.fkey]};V.noVid=null;V.pt0=null;V.codec=null;sniffCodec(f).then(c=>{V.codec=c;vStatusAll()});if(isT(V)&&V.offs[V.theo]==null)V.theo=null;renderSlots();vStatusAll()}
+function saveAlign(V){if(!V.fkey||S.sample)return;ALN[V.fkey]={...V.offs};quiet(DB.set('aligns',ALN))}
 VS.forEach(V=>{V.v.addEventListener('seeked',()=>{if(V.pend!=null){const T=V.pend;V.pend=null;setT(V,T)}});
- V.el.querySelector('input[type=file]').addEventListener('change',e=>{const f=e.target.files[0];if(!f)return;if(V.url)URL.revokeObjectURL(V.url);V.url=URL.createObjectURL(f);V.offs={};V.noVid=null;V.pt0=null;V.codec=null;sniffCodec(f).then(c=>{V.codec=c;vStatusAll()});if(isT(V)&&!tSrc(V))V.theo=null;renderSlots();vStatusAll();e.target.value=''});
+ const inp=V.el.querySelector('input[type=file]');inp.addEventListener('change',e=>{const f=e.target.files[0];if(f){setVideo(V,f);quiet(DB.del('video'+V.i));hideAsk(V.i)}e.target.value=''});
+ if(window.showOpenFilePicker)inp.addEventListener('click',async e=>{e.preventDefault();try{const[h]=await showOpenFilePicker({id:'kart-video',types:[{description:'影片',accept:{'video/*':['.mp4','.mov','.m4v','.mkv','.webm','.avi','.mts']}}]});setVideo(V,await h.getFile());hideAsk(V.i);quiet(DB.set('video'+V.i,{handle:h,name:h.name}))}catch(err){if(err.name!=='AbortError'){V.st.textContent='無法開啟影片：'+err.message;V.st.className='st warn'}}});
  V.v.addEventListener('error',()=>{if(!V.v.getAttribute('src'))return;V.noVid='err';vStatus(V)});
  V.v.addEventListener('loadedmetadata',()=>{if(!V.v.videoWidth&&!V.noVid){V.noVid='size';vStatus(V)}});
  V.v.addEventListener('timeupdate',()=>{if(V.noVid||V.v.paused||!V.v.getVideoPlaybackQuality)return;const q=V.v.getVideoPlaybackQuality();if((V.pt0??=V.v.currentTime)!=null&&V.v.currentTime-V.pt0>1.5&&q.totalVideoFrames===0){V.noVid='frames';vStatus(V)}});
@@ -636,13 +676,13 @@ VS.forEach(V=>{V.v.addEventListener('seeked',()=>{if(V.pend!=null){const T=V.pen
  V.ts.addEventListener('click',e=>{if(!e.target.closest('[data-tbest]')||!isT(V))return;TP.pick[V.theo]={};vStatusAll();if(!playing())vSeek(V,tFromCursor(V))});
  V.v.volume=PVOL;
  V.el.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b||isT(V))return;const L=vLap(V);if(!V.url){V.st.textContent='請先選擇影片';return}const a=b.dataset.a;
-  if(a==='clear'){if(L)delete V.offs[L.s.id];vPause(V);vStatusAll();return}
-  if(a==='align'){if(!L){V.st.textContent='請先在上方選擇這支影片對應的圈';return}const tc=S.pin&&S.cur!=null?lapTimeAtCursor(L):0;V.offs[L.s.id]=V.v.currentTime-lapStart(L)-tc;if(S.cur==null)S.cur=0;S._sc=S.cur;vStatusAll();if(tc)V.st.textContent+=`，以游標位置（圈內 ${tc.toFixed(1)} 秒）對齊`;return}
+  if(a==='clear'){if(L){delete V.offs[L.s.id];saveAlign(V)}vPause(V);vStatusAll();return}
+  if(a==='align'){if(!L){V.st.textContent='請先在上方選擇這支影片對應的圈';return}const tc=S.pin&&S.cur!=null?lapTimeAtCursor(L):0;V.offs[L.s.id]=V.v.currentTime-lapStart(L)-tc;saveAlign(V);if(S.cur==null)S.cur=0;S._sc=S.cur;vStatusAll();if(tc)V.st.textContent+=`，以游標位置（圈內 ${tc.toFixed(1)} 秒）對齊`;return}
   if(a==='brake'||a==='bprev'||a==='bnext'){if(!L){V.st.textContent='請先選擇這支影片對應的圈';return}const B=brakePts(L);if(!B.length){V.st.textContent='這一圈找不到明顯的煞車點，可改用另一種依據';V.st.className='st warn';return}
    V.bi=a==='brake'?brakeIdx(L):Math.max(0,Math.min(B.length-1,(V.bi??0)+(a==='bnext'?1:-1)));const t=B[V.bi];S.pin=true;S.cur=S.ax==='t'?t:interp(L.D.t,L.x||L.D.d,t);S._sc=S.cur;draw();
    const what=(S.bm||'rpm')==='rpm'?'開始鬆油':'開始減速',ev=brakeEv(L)[V.bi],nm=`第 ${L.n} 圈第 ${V.bi+1}/${B.length} 個煞車點（${ev.top.toFixed(0)}→${ev.min.toFixed(0)} km/h，圈內 ${t.toFixed(1)} 秒）`;
    V.st.textContent=`遙測游標已鎖在${nm}。把影片拉到畫面上${what}的那一格，再按「對齊」。影片不會自動移動。`;V.st.className='st warn';V.bt=t;return}
-  const d=+a;if(!isFinite(d))return;setT(V,Math.max(0,V.v.currentTime+d));if(vOff(V)!=null)V.offs[L.s.id]+=d;vStatusAll()});
+  const d=+a;if(!isFinite(d))return;setT(V,Math.max(0,V.v.currentTime+d));if(vOff(V)!=null){V.offs[L.s.id]+=d;saveAlign(V)}vStatusAll()});
  V.v.addEventListener('play',()=>{V.v.playbackRate=+$('#vrate').value;const user=performance.now()>(V.ownPP||0);if(user)S.master=V;
   if(user&&vReady(V)){const t=slotT(V);for(const W of VS){if(W===V||!vReady(W)||!W.v.paused)continue;const{vt,k}=slotVT(W,Math.max(0,Math.min(t,slotLen(W))));W.tk=k;W.hold=false;setT(W,Math.max(0,vt));vPlay(W).catch(()=>{})}$('#vplay').textContent='⏸ 暫停'}
   loop()});
@@ -809,7 +849,8 @@ function gaugeDraw(x,W,H,L,t,o={}){x.save();
   const L0=vLap(V),[L,t]=lapAtSession(L0.s,V.v.currentTime-vOff(V));gauge(c,L,t,L?{label:`${L.s.info.driver} 第 ${L.n} 圈`,rows:secRows(L,t),delta:L.timed?bestDelta(L,t):null}:{})}};requestAnimationFrame(fr)}
 
 // ---------- export video with overlay ----------
-let DLP=null;try{DLP=window.claude?.use?claude.use('downloads'):null}catch(e){}
+function saveBlob(blob,name){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.append(a);a.click();a.remove();return a.href}
+let lastClip=null;
 function renderExp(){const m=$('#xslot').value,A=$('#xa'),B=$('#xb'),lab=[A,B].map(e=>e.closest('label'));
  const V=m==='sbs'?null:VS[+m],L=V&&vLap(V),range=!!L;lab.forEach(l=>l.hidden=!range);
  $('#xnote').textContent=m==='sbs'?'左右各錄目前選的那一圈（或理論圈），以圈內時間同步，聲音取自左邊（音量 25%）':V&&isT(V)?'匯出這邊的理論最佳圈':'';
@@ -821,7 +862,7 @@ VS.forEach(V=>V.sel.addEventListener('change',()=>setTimeout(()=>{$('#xa').inner
 const XS={busy:false,stop:false};
 // tracks: [{url,segs:[{a,b}],ov:(videoTime,segIndex)=>{L,t,o},audio}] — one track fills the frame, two go side by side
 async function exportClip({tracks,filename,stEl}){
- const set=h=>{stEl.innerHTML=h};const dl=DLP?await DLP:null;if(!dl){set('這裡無法下載檔案（請在 claude.ai 用瀏覽器開啟這個網頁）');return}
+ const set=h=>{stEl.innerHTML=h};
  if(!window.MediaRecorder||!HTMLCanvasElement.prototype.captureStream){set('這個瀏覽器不支援錄製，請用 Chrome 或 Edge');return}
  XS.busy=true;XS.stop=false;VS.forEach(o=>vPause(o));
  const mk=url=>{const v=document.createElement('video');v.src=url;v.playsInline=true;v.preload='auto';return v};
@@ -860,8 +901,8 @@ async function exportClip({tracks,filename,stEl}){
  }catch(e){XS.stop=true;set('匯出失敗：'+esc(e&&e.message||e))}
  finally{XS.busy=false;try{ac&&ac.close()}catch(e){};T.forEach(t=>t.P.forEach(v=>{v.removeAttribute('src');v.load()}))}
  if(XS.stop){if(!/匯出失敗/.test(stEl.textContent))set('已取消');return}
- const blob=new Blob(chunks,{type:mt||'video/webm'});set(`完成（${(blob.size/1048576).toFixed(1)} MB），請在跳出的視窗確認存檔…`);
- try{await dl.save({filename:filename+'.'+ext,data:blob});set(`已存檔：${esc(filename)}.${ext}`)}catch(e){set(e&&e.code==='declined'?'已取消存檔':'存檔失敗：'+esc(e&&e.message||e))}}
+ const blob=new Blob(chunks,{type:mt||'video/webm'}),name=filename+'.'+ext;if(lastClip)URL.revokeObjectURL(lastClip);lastClip=saveBlob(blob,name);
+ set(`完成（${(blob.size/1048576).toFixed(1)} MB），已開始下載。沒有跳出下載的話請按 <a href="${lastClip}" download="${esc(name)}">下載影片</a>`)}
 // build one export track from a slot: a lap range (normal) or the theoretical lap, with extra seconds before/after
 function slotTrack(V,pd,a,b,govOn){
  if(isT(V)){const src=tSrc(V),s=sesById(V.theo);if(!src)return{err:`${sideName(V)}的理論圈還沒有可用的影片（先對齊這一節）`};
@@ -878,8 +919,62 @@ document.addEventListener('click',async e=>{if(e.target.id==='xcancel'){XS.stop=
  const V=VS[+m],t=slotTrack(V,pd,isT(V)?null:+$('#xa').value,isT(V)?null:+$('#xb').value,govOn);if(t.err){stEl.textContent=t.err;return}
  await exportClip({tracks:[{...t,audio:true}],filename:safe(t.name),stEl})});
 renderChips();renderSide();
-(async()=>{try{const r=await fetch('samples.json');const j=await r.json();for(const f of j){const b=Uint8Array.from(atob(f.b64),c=>c.charCodeAt(0));await loadBuf(b.buffer,f.name)}
- S.sample=true;const bests=S.ses.map(s=>s.best).sort((a,b)=>a.time-b.time);bests.forEach((L,i)=>addSel(L,i===0));S.cur=null;status('範例：兩位車手同日於同一賽道的資料');refresh()}catch(e){status('拖入你的 .alf2 檔開始分析');refresh()}})();
+
+// ---------- backup ----------
+const b64=buf=>new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>ok(r.result.slice(r.result.indexOf(',')+1));r.onerror=()=>no(r.error);r.readAsDataURL(new Blob([buf]))});
+const unb64=t=>Uint8Array.from(atob(t),c=>c.charCodeAt(0)).buffer;
+$('#bkout').addEventListener('click',async()=>{try{const rows=await DB.all();if(!rows.length){status('還沒有可備份的數據，請先匯入 .alf2 檔');return}
+ const sessions=[];for(const{buf,...r}of rows)sessions.push({...r,b64:await b64(buf)});
+ const d=new Date(),p=n=>String(n).padStart(2,'0'),name=`kart-backup-${d.getFullYear()}${p(d.getMonth()+1)}${p(d.getDate())}-${p(d.getHours())}${p(d.getMinutes())}.json`;
+ const u=saveBlob(new Blob([JSON.stringify({app:'kart-analyzer',version:1,exportedAt:d.toISOString(),sessions,state:await DB.get('state')||null,aligns:await DB.get('aligns')||{},layout:LY})],{type:'application/json'}),name);setTimeout(()=>URL.revokeObjectURL(u),60000);
+ status(`已匯出備份：${name}（${sessions.length} 節數據；影片檔不包含在內）`)}catch(e){status('匯出備份失敗：'+(e&&e.message||e))}});
+const isObj=o=>!!o&&typeof o==='object'&&!Array.isArray(o);
+// a backup is outside input: keep only values the page can use, so a bad file can't break later starts
+function cleanLayout(l){if(!isObj(l))return null;const o={},ids=DEF.map(d=>d[0]),keys=CH.map(c=>c.k);
+ for(const[k,ok]of[['order',ids],['sideOrder',ids],['chOrder',keys],['chOn',keys]])if(Array.isArray(l[k]))o[k]=l[k].filter(v=>ok.includes(v));
+ for(const k of['ses','min'])if(isObj(l[k]))o[k]=l[k];
+ for(const[k,ok]of[['w',v=>[2,3,4,6].includes(+v)],['h',v=>v>=140&&v<5000]])if(isObj(l[k]))o[k]=Object.fromEntries(Object.entries(l[k]).filter(([id,v])=>ids.includes(id)&&ok(v)));
+ for(const k of['onlySel','gfix'])if(typeof l[k]==='boolean')o[k]=l[k];if(['0.8','1','1.3'].includes(l.govsz))o.govsz=l.govsz;return o}
+function cleanAligns(a){const o={};if(isObj(a))for(const[k,v]of Object.entries(a))if(isObj(v))o[k]=Object.fromEntries(Object.entries(v).filter(e=>Number.isFinite(e[1])));return o}
+async function importBackup(f){await boot;try{status('讀取備份 '+f.name+'…');let j;try{j=JSON.parse(await f.text())}catch(e){throw new Error('不是有效的 JSON 檔')}
+ if(!isObj(j)||j.app!=='kart-analyzer'||!Array.isArray(j.sessions))throw new Error('這不是本程式匯出的備份檔');if(j.version!==1)throw new Error('備份檔版本較新，請先更新網頁');
+ // check every file before anything is written
+ const have=new Map((await DB.all()).map(r=>[r.id,r])),put=[];let added=0;
+ for(const r of j.sessions){const name=String(r.name||'未命名'),buf=unb64(r.b64),s=await parseBuf(buf,name),old=have.get(s.id),setup=isObj(r.setup)?r.setup:null;if(!old)added++;if(!old||setup)put.push({id:s.id,name,addedAt:+r.addedAt||Date.now(),buf,setup:setup||old&&old.setup||null})}
+ if(!confirm(`備份裡有 ${j.sessions.length} 節數據，其中 ${added} 節是新的。\n新的數據會加進來，現有數據不會刪除；版面與選圈會換成備份的設定。要匯入嗎？`)){status('已取消匯入備份');return}
+ await DB.addSes(put);await DB.set('aligns',{...ALN,...cleanAligns(j.aligns)});if(isObj(j.state))await DB.set('state',j.state);
+ const l=cleanLayout(j.layout);if(l){LY=l;saveLY()}
+ try{sessionStorage.setItem('kart.msg',`已匯入備份：新增 ${added} 節數據`)}catch(e){}location.reload()}catch(e){status('匯入備份失敗：'+(e&&e.message||e))}}
+$('#bkin').addEventListener('change',e=>{const f=e.target.files[0];e.target.value='';if(f)importBackup(f)});
+
+// ---------- offer last time's videos (needs a click: the browser only grants file access after one) ----------
+const ASK=$('#vask');
+function hideAsk(i){ASK.querySelectorAll(i==null?'.r':`.r[data-i="${i}"]`).forEach(r=>r.remove());ASK.hidden=!ASK.querySelector('.r')}
+async function askVideos(){if(!window.showOpenFilePicker)return;for(const V of VS){const r=await DB.get('video'+V.i);if(!r||!r.handle||V.url)continue;
+ const el=document.createElement('div');el.className='r';el.dataset.i=V.i;el.innerHTML=`<span>要重新載入上次的影片嗎？${sideName(V)}：<b>${esc(r.name)}</b></span><button class="pl">重新載入</button><button>這次不用</button><span class="e"></span>`;
+ const[yes,no]=el.querySelectorAll('button'),err=el.querySelector('.e');no.onclick=()=>hideAsk(V.i);
+ yes.onclick=async()=>{try{if(await r.handle.queryPermission({mode:'read'})!=='granted'&&await r.handle.requestPermission({mode:'read'})!=='granted'){err.textContent='沒有取得讀取權限，可以再按一次，或用「選擇影片」重選';return}
+  setVideo(V,await r.handle.getFile());hideAsk(V.i)}catch(e){if(e.name==='NotFoundError'){err.textContent='找不到這個檔案（可能已移動或刪除），請用「選擇影片」重選';yes.remove();quiet(DB.del('video'+V.i))}else err.textContent='無法載入：'+e.message}};
+ ASK.append(el);ASK.hidden=false}}
+
+// ---------- start: saved data, else samples.json if the site has one, else an empty page ----------
+const boot=(async()=>{let msg='',rows=[];
+ try{rows=(await DB.all()).sort((a,b)=>a.addedAt-b.addedAt);ALN=await DB.get('aligns')||{};const bad=[];
+  for(const r of rows)try{await loadBuf(r.buf,r.name)}catch(e){bad.push(r.name);console.error(e)}
+  if(S.ses.length){const st=await DB.get('state')||{},has=id=>typeof id==='string'&&!!lapById(id);
+   if(Array.isArray(st.sel))S.sel=[...new Set(st.sel.filter(has))].slice(0,6);if(isObj(st.col))for(const id of S.sel)if(Number.isInteger(st.col[id])&&st.col[id]>=0)S.col[id]=st.col[id];
+   if(isObj(st.pick))for(const k in st.pick)if(isObj(st.pick[k]))TP.pick[k]=st.pick[k];
+   S.ref=S.sel.includes(st.ref)?st.ref:S.sel[0]||null;if(!S.ref)addSel(S.ses.map(s=>s.best).reduce((a,b)=>b.time<a.time?b:a),true);
+   if(Array.isArray(st.slots))VS.forEach((V,i)=>{const q=st.slots[i];if(!q)return;V.autoFor=S.ses.map(s=>s.id).join();if(has(q.lap))V.lap=q.lap;const T=sesById(q.theo);if(T&&theoLaps(T).length)V.theo=T.id});
+   msg=`已載入上次的 ${S.ses.length} 節數據`}
+  if(bad.length)msg+=(msg?'；':'')+'無法讀取已保存的 '+bad.join('、')}
+ catch(e){console.warn('storage',e);msg='這個瀏覽器無法保存數據（可能是無痕模式），關閉後要重新匯入'}
+ if(!rows.length)try{const r=await fetch('samples.json');if(!r.ok)throw 0;for(const f of await r.json())await loadBuf(unb64(f.b64),f.name);
+  S.sample=S.ses.length>0;S.ses.map(s=>s.best).sort((a,b)=>a.time-b.time).forEach((L,i)=>addSel(L,i===0));if(S.sample)msg='目前顯示範例資料'}catch(e){S.ses=[];S.sel=[];S.ref=null}
+ if(!S.ses.length)msg=(msg?msg+'。':'')+'還沒有數據：按「開啟 .alf2 檔」或把檔案拖進來，就能開始分析';
+ try{msg=sessionStorage.getItem('kart.msg')||msg;sessionStorage.removeItem('kart.msg')}catch(e){}
+ booted=true;S.cur=null;refresh();status(msg);quiet(askVideos())})();
+if('serviceWorker'in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js').catch(e=>console.warn('service worker',e));
 }
 </script>
 </body>
