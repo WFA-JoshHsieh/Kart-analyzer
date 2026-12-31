@@ -536,13 +536,13 @@ const initSlot = (V) => {
     if (j == null || !isT(V)) return;
     tPick(sesById(V.theo))[j] = +e.target.value;
     vStatusAll();
-    if (!playing()) vSeek(V, tFromCursor(V));
+    vSeek(V, tFromCursor(V));
   });
   V.ts.addEventListener("click", (e) => {
     if (!e.target.closest("[data-tbest]") || !isT(V)) return;
     TP.pick[V.theo] = {};
     vStatusAll();
-    if (!playing()) vSeek(V, tFromCursor(V));
+    vSeek(V, tFromCursor(V));
   });
   V.v.volume = PVOL;
   V.el.addEventListener("click", (e) => {
