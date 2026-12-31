@@ -333,7 +333,7 @@ function addSel(L,asRef){if(!S.sel.includes(L.id)){S.sel.push(L.id);while(S.sel.
 function cycleCol(L){if(!S.sel.includes(L.id)){toggle(L);return}const k=freeCol(L.id,S.col[L.id]);if(k==null){if(L.id===S.ref&&S.sel.length===1){S.col[L.id]=freeCol(L.id)??0;S.ep++;refresh();return}toggle(L);return}S.col[L.id]=k;S.ep++;renderSide();renderSect();draw()}
 function toggle(L){if(S.sel.includes(L.id)){if(L.id===S.ref&&S.sel.length===1)return;S.sel=S.sel.filter(x=>x!==L.id);delete S.col[L.id];if(S.ref===L.id){S.ref=S.sel[0];S.view=null}refresh()}else{addSel(L);const f=vidFollow(L);refresh();if(f)jumpStart()}}
 function vidFollow(L){if(L.theo||typeof VS==='undefined')return false;const V=VS.find(V=>!V.theo&&V.url&&V.offs[L.s.id]!=null);if(!V)return false;V.lap=L.id;return true}
-function jumpStart(){VS.forEach(V=>vPause(V));S.cur=0;syncVideos();draw()}
+function jumpStart(){VS.forEach(V=>{vPause(V);V.toff=0});S.cur=0;syncVideos();draw()}
 
 function prep(){
  const R=lapById(S.ref);if(!R)return;const rl=R.D.len;
@@ -531,7 +531,7 @@ function renderAna(){const el=$('#ana'),sl=$('#anases');if(!S.ses.length){el.inn
  <p class="note">速度欄為「最快圈 / 對比圈」，單位 km/h；時間正值代表最快圈在這裡比較慢。對比圈是這一段跑出最佳分段的那一圈。煞車點依「${(S.bm||'rpm')==='rpm'?'轉速下降':'時速下降'}」判斷（可在影片分析區切換）。數據為 10Hz，煞車點約 ±2–3 m、時間約 ±0.02 秒。</p>`}
 
 $('#ana').addEventListener('click',e=>{const b=e.target.closest('[data-cmp]');if(!b)return;const j=+b.dataset.cmp,T0=TVS[0],L=vLap(T0);if(!L)return;
- if(tvJump(L.secs.slice(0,j).reduce((a,v)=>a+v,0),`S${j+1} 起點`)){const tv=$('#tvbox');tv.scrollIntoView({behavior:RM.matches?'auto':'smooth',block:'start'})}});
+ const G=tSegsV(TVS[1]);if(tvJump(L.secs.slice(0,j).reduce((a,v)=>a+v,0),`S${j+1} 起點`,G&&G[j]?G[j].acc:undefined)){const tv=$('#tvbox');tv.scrollIntoView({behavior:RM.matches?'auto':'smooth',block:'start'})}});
 
 // ---------- corners (on the reference lap) and per-corner findings ----------
 function corners(R){if(R._cn)return R._cn;const D=R.D,n=D.n,v=new Float64Array(n);for(let i=0;i<n;i++){let s2=0,c=0;for(let j=Math.max(0,i-2);j<=Math.min(n-1,i+2);j++){s2+=D.spd[j];c++}v[i]=s2/c}
@@ -718,10 +718,10 @@ const initSlot=V=>{V.v.addEventListener('seeked',()=>{if(V.pend!=null){const T=V
    const t=B[V.bi];V.offs[L.s.id]=V.v.currentTime-lapStart(L)-t;saveAlign(V);S.pin=false;S.cur=at(V.bi);S._sc=S.cur;vStatusAll();V.st.textContent=`已對齊：影片此刻＝${nm(V.bi)}。同一節的其他圈已自動算好。`;V.st.className='st ok';draw();return}
   const d=+a;if(!isFinite(d))return;setT(V,Math.max(0,V.v.currentTime+d));if(vOff(V)!=null){V.offs[L.s.id]+=d;saveAlign(V)}vStatusAll()});
  V.v.addEventListener('play',()=>{V.v.playbackRate=+$('#vrate').value;const user=performance.now()>(V.ownPP||0);if(user)S.master=V;
-  if(user&&vReady(V)){const t=slotT(V);for(const W of VS){if(W===V||!vReady(W)||!W.v.paused)continue;const{vt,k}=slotVT(W,Math.max(0,Math.min(t,slotLen(W))));W.tk=k;W.hold=false;setT(W,Math.max(0,vt));vPlay(W).catch(()=>{})}setPB('⏸ 暫停')}
+  if(user&&vReady(V)){const t=slotT(V);for(const W of VS){if(W===V||!vReady(W)||!W.v.paused)continue;const{vt,k}=slotVT(W,Math.max(0,Math.min(t-(V.toff||0)+(W.toff||0),slotLen(W))));W.tk=k;W.hold=false;setT(W,Math.max(0,vt));vPlay(W).catch(()=>{})}setPB('⏸ 暫停')}
   loop()});
  V.v.addEventListener('pause',()=>{V.v.playbackRate=+$('#vrate').value;if(performance.now()<(V.ownPP||0)){if(!playing())setPB('▶ 同步播放');return}for(const W of VS)if(W!==V&&!W.v.paused)vPause(W);setPB('▶ 同步播放')});
- V.v.addEventListener('seeking',()=>{if(performance.now()<(V.ownUntil||0))return;S.master=V;if(!vReady(V)||S.pin)return;let t=slotT(V);if(!isT(V)&&(t<-.5||t>slotLen(V)+.5))return;t=Math.max(0,Math.min(slotLen(V),t));
+ V.v.addEventListener('seeking',()=>{if(performance.now()<(V.ownUntil||0))return;S.master=V;VS.forEach(W=>W.toff=0);if(!vReady(V)||S.pin)return;let t=slotT(V);if(!isT(V)&&(t<-.5||t>slotLen(V)+.5))return;t=Math.max(0,Math.min(slotLen(V),t));
   S.cur=curFromSlot(V,t);S._sc=S.cur;if(!playing())for(const W of VS){if(W===V||!vReady(W))continue;vSeek(W,Math.min(t,slotLen(W)))}draw()})};
 VS.forEach(initSlot);TVS.forEach(initSlot);
 
@@ -747,27 +747,29 @@ $('#txslot').addEventListener('change',e=>{$('#txlayl').hidden=e.target.value!==
 function tfFind(){const s=tpSes(),T0=TVS[0];if(!s||!s.nsec||!theoLaps(s).length)return null;const F=vLap(T0)&&vLap(T0).s===s?vLap(T0):s.best,P=tPick(s),laps=theoLaps(s),out=[];
  const ax=(R,L)=>((L._axb=L._axb||{})[R.id]||(L._axb[R.id]=alignTo(R,L)));const sb=L=>{const b=[0];for(let i=1;i<L.D.n;i++)if(L.D.sec[i]!==L.D.sec[i-1])b.push(L.D.d[i]);b.push(L.D.len||L.D.d[L.D.n-1]);return b},FB=sb(F);
  for(const k of corners(F)){let j=0;while(j+1<FB.length-1&&k.da>=FB[j+1])j++;const B=laps.find(l=>l.n===P[j])||F;
-  if(B===F){out.push({k,j,B,same:true,tL:interp(F.D.d,F.D.t,k.d0)});continue}
+  const G=theoSegs(s,0),tT=d=>G[j].acc+Math.max(0,interp(B.D.d,B.D.t,d)-G[j].pre);
+  if(B===F){out.push({k,j,B,same:true,tL:interp(F.D.d,F.D.t,k.d0),tT:tT(k.d0)});continue}
   const x=ax(B,F),dl=new Float64Array(F.D.n);for(let i=0;i<F.D.n;i++)dl[i]=F.D.t[i]-interp(B.D.d,B.D.t,x[i]);const Fv={D:F.D,x,delta:dl};
   const xa=interp(F.D.t,x,F.D.t[k.ia]),CB=corners(B),kb=CB.reduce((a,c)=>Math.abs(c.da-xa)<Math.abs(a.da-xa)?c:a,CB[0]);if(!kb)continue;
   const BB=sb(B),kc={...kb,d0:Math.max(kb.d0,BB[j]??kb.d0),d1:Math.min(kb.d1,BB[j+1]??kb.d1)},st=cornerStats(B,Fv,kc);
-  out.push({k,j,B,st,tx:cornerText(st),tL:interp(x,F.D.t,kc.d0)})}
+  out.push({k,j,B,st,tx:cornerText(st),tL:interp(x,F.D.t,kc.d0),tT:tT(kc.d0)})}
  return{F,s,R:out}}
 function renderTfnd(){const el=$('#tfnd');if(!el||$('#tpage').hidden)return;const Q=tfFind();if(!Q){el.innerHTML='<div class="empty">這一節沒有完整的分段資料。</div>';$('#tfsub').textContent='';return}
  const{F,R}=Q,sg=v=>(v>0?'+':v<0?'−':'±')+Math.abs(v).toFixed(3)+' s',fv=v=>isFinite(v)?v.toFixed(1):'–',tot=R.filter(o=>!o.same).reduce((a,o)=>a+o.st.loss,0);
  $('#tfsub').textContent=`左邊第 ${F.n} 圈 ${fmt(F.time)} vs 理論圈 · 合計 ${sg(tot)}`;
- el.innerHTML=R.map(o=>o.same?`<button class="fc" data-tft="${o.tL.toFixed(3)}" data-tfn="${o.k.n}"><i class="dot c-ok" style="background:currentColor"></i><b>T${o.k.n}</b><span class="c-ok" style="font-weight:600">這段就是理論圈用的那一圈</span><span class="fl c-ok">S${o.j+1} ▸</span></button>`:
-  `<button class="fc" data-tft="${o.tL.toFixed(3)}" data-tfn="${o.k.n}"><i class="dot c-${o.tx.cls}" style="background:currentColor"></i><b>T${o.k.n}</b><span class="c-${o.tx.cls}" style="font-weight:600">${esc(o.tx.main)}</span><span class="fl c-${o.tx.cls}">${sg(o.st.loss)} ▸</span><small>對比 S${o.j+1} 用的第 ${o.B.n} 圈 · 最低速 ${fv(o.st.vc)} / ${fv(o.st.vr)} km/h · 出彎 ${fv(o.st.ec)} / ${fv(o.st.er)}${o.st.db!=null?` · 煞車點${Math.abs(o.st.db)<1?'相同':(o.st.db<0?'早 ':'晚 ')+Math.abs(o.st.db).toFixed(0)+' m'}`:''}${o.tx.rest.length?' · '+o.tx.rest.join('、'):''}</small></button>`).join('')}
+ el.innerHTML=R.map(o=>o.same?`<button class="fc" data-tft="${o.tL.toFixed(3)}" data-tft2="${o.tT.toFixed(3)}" data-tfn="${o.k.n}"><i class="dot c-ok" style="background:currentColor"></i><b>T${o.k.n}</b><span class="c-ok" style="font-weight:600">這段就是理論圈用的那一圈</span><span class="fl c-ok">S${o.j+1} ▸</span></button>`:
+  `<button class="fc" data-tft="${o.tL.toFixed(3)}" data-tft2="${o.tT.toFixed(3)}" data-tfn="${o.k.n}"><i class="dot c-${o.tx.cls}" style="background:currentColor"></i><b>T${o.k.n}</b><span class="c-${o.tx.cls}" style="font-weight:600">${esc(o.tx.main)}</span><span class="fl c-${o.tx.cls}">${sg(o.st.loss)} ▸</span><small>對比 S${o.j+1} 用的第 ${o.B.n} 圈 · 最低速 ${fv(o.st.vc)} / ${fv(o.st.vr)} km/h · 出彎 ${fv(o.st.ec)} / ${fv(o.st.er)}${o.st.db!=null?` · 煞車點${Math.abs(o.st.db)<1?'相同':(o.st.db<0?'早 ':'晚 ')+Math.abs(o.st.db).toFixed(0)+' m'}`:''}${o.tx.rest.length?' · '+o.tx.rest.join('、'):''}</small></button>`).join('')}
 // jump both theo-page videos to the same in-lap time
-function tvJump(t,msg){const[T0,T1]=TVS;if(!vReady(T0)){$('#tvmsg').textContent='先在左邊選擇這一節的影片並對齊 1 號彎煞車點';return false}t=Math.max(0,t);S.master=T0;for(const V of TVS)if(vReady(V)){V.pend=null;vSeek(V,Math.min(t,slotLen(V)))}$('#tvmsg').textContent=msg||'';return true}
-$('#tfnd').addEventListener('click',e=>{const b=e.target.closest('[data-tft]');if(!b)return;if(tvJump(+b.dataset.tft-1.5,`T${b.dataset.tfn} 前 1.5 秒`)){document.querySelectorAll('#tfnd .fc').forEach(x=>x.classList.toggle('on',x===b))}});
+function tvJump(t,msg,t2){const[T0,T1]=TVS;if(!vReady(T0)){$('#tvmsg').textContent='先在左邊選擇這一節的影片並對齊 1 號彎煞車點';return false}t=Math.max(0,t);t2=Math.max(0,t2??t);S.master=T0;T0.toff=0;T1.toff=t2-t;
+ for(const[V,x]of[[T0,t],[T1,t2]])if(vReady(V)){V.pend=null;V.hold=false;const{vt,k}=slotVT(V,Math.min(x,slotLen(V)));V.tk=k;setT(V,Math.max(0,vt))}S.cur=curFromSlot(T0,Math.min(t,slotLen(T0)));S._sc=S.cur;draw();$('#tvmsg').textContent=msg||'';return true}
+$('#tfnd').addEventListener('click',e=>{const b=e.target.closest('[data-tft]');if(!b)return;if(tvJump(+b.dataset.tft-1.5,`T${b.dataset.tfn} 前 1.5 秒`,+b.dataset.tft2-1.5)){document.querySelectorAll('#tfnd .fc').forEach(x=>x.classList.toggle('on',x===b))}});
 TVS[1].ts.addEventListener('change',()=>setTimeout(renderTfnd));TVS[1].ts.addEventListener('click',e=>{if(e.target.closest('[data-tbest]'))setTimeout(renderTfnd)});
 
 const playing=()=>VS.some(V=>V.v.getAttribute('src')&&!V.v.paused&&!V.v.ended);
 const vmsg=t=>{$('#vmsg').textContent=t;const m=$('#tvmsg');if(m)m.textContent=t};
 function syncVideos(){if(playing())return;for(const V of VS)if(vReady(V))vSeek(V,tFromCursor(V))}
-function jumpStart(){VS.forEach(V=>vPause(V));S.cur=0;syncVideos();draw()}
-function restartAll(P){for(const V of VS)if(vReady(V)){V.pend=null;const{vt,k}=slotVT(V,0);V.tk=k;setT(V,Math.max(0,vt));if(V!==P&&V.hold){V.hold=false;vPlay(V).catch(()=>{})}}}
+function jumpStart(){VS.forEach(V=>{vPause(V);V.toff=0});S.cur=0;syncVideos();draw()}
+function restartAll(P){for(const V of VS)if(vReady(V)){V.toff=0;V.pend=null;const{vt,k}=slotVT(V,0);V.tk=k;setT(V,Math.max(0,vt));if(V!==P&&V.hold){V.hold=false;vPlay(V).catch(()=>{})}}}
 // a slot reached the end of its lap: wait for the others still playing, restart only when all are done
 function lapEnd(P){const W=VS.find(V=>V!==P&&vReady(V)&&!V.v.paused&&!V.v.ended&&slotT(V)<slotLen(V)-.05);if(W){vPause(P);P.hold=true;S.master=W;return true}restartAll(P);return false}
 let looping=false,lastFix=0,lastDraw=0;
@@ -777,9 +779,9 @@ function loop(){if(looping)return;looping=true;const step=()=>{const ok=V=>V&&vR
  else{t=slotT(P);if(t>slotLen(P)+.3||P.v.ended){if(lapEnd(P)){requestAnimationFrame(step);return}t=0}}
  S.cur=curFromSlot(P,Math.max(0,Math.min(slotLen(P),t)));
  const now=performance.now(),fix=now-lastFix>500;if(fix)lastFix=now;
- for(const V of VS){if(V===P||!vReady(V)||V.v.paused||V.v.seeking)continue;const len=slotLen(V);
-  if(t>=len){if(isT(V)||V.v.currentTime>=slotVT(V,len).vt){vPause(V);V.hold=true}continue}
-  const{vt,k}=slotVT(V,Math.max(0,t));if(isT(V)&&k!==V.tk){V.tk=k;setT(V,vt);continue}
+ for(const V of VS){if(V===P||!vReady(V)||V.v.paused||V.v.seeking)continue;const len=slotLen(V),tv=t-(P.toff||0)+(V.toff||0);
+  if(tv>=len){if(isT(V)||V.v.currentTime>=slotVT(V,len).vt){vPause(V);V.hold=true}continue}
+  const{vt,k}=slotVT(V,Math.max(0,tv));if(isT(V)&&k!==V.tk){V.tk=k;setT(V,vt);continue}
   if(fix&&V.v.readyState>=3){const dr=vt-V.v.currentTime;if(Math.abs(dr)>1.5&&now-(V.setAt||0)>2500)setT(V,vt);else{const want=Math.abs(dr)<.06?r:r*(dr>0?1.08:.92);if(V.v.playbackRate!==want)V.v.playbackRate=want}}}
  if(now-lastDraw>50){lastDraw=now;draw()}requestAnimationFrame(step)};requestAnimationFrame(step)}
 $('#vplay').addEventListener('click',()=>{const has=VS.filter(V=>V.v.getAttribute('src'));if(!has.length){vmsg('請先選擇影片');return}
@@ -787,7 +789,8 @@ $('#vplay').addEventListener('click',()=>{const has=VS.filter(V=>V.v.getAttribut
  const r=+$('#vrate').value,A=has.filter(vReady);
  if(!A.length){vmsg('影片還沒對齊，先一起從目前位置播放；對齊後才會和數據同步');has.forEach(V=>{V.v.playbackRate=r;vPlay(V).catch(err=>vmsg('播放失敗：'+err.message))});setPB('⏸ 暫停');return}
  vmsg(A.length<has.length?'有一支影片還沒對齊，它會從目前位置自己播放':'');
- if(S.cur==null)S.cur=0;S.pin=false;for(const V of A){V.pend=null;V.hold=false;const{vt,k}=slotVT(V,tFromCursor(V));V.tk=k;setT(V,Math.max(0,vt))}
+ const here=VS[0]===TVS[0]&&A.length===VS.length&&A.every(V=>{const t=slotT(V);return isFinite(t)&&t>=-.05&&t<=slotLen(V)-.2});if(here){A.forEach(V=>{V.pend=null;V.hold=false});TVS[1].toff=slotT(TVS[1])-slotT(TVS[0]);TVS[0].toff=0;S.master=TVS[0]}
+ if(S.cur==null)S.cur=0;S.pin=false;if(!here)for(const V of A){V.toff=0;V.pend=null;V.hold=false;const{vt,k}=slotVT(V,tFromCursor(V));V.tk=k;setT(V,Math.max(0,vt))}
  has.forEach(V=>{V.v.playbackRate=r;vPlay(V).catch(err=>vmsg('播放失敗：'+err.message))});setPB('⏸ 暫停');loop()});
 $('#vstart').addEventListener('click',()=>{VS.forEach(V=>vPause(V));S.cur=0;syncVideos();draw()});
 $('#bmode').addEventListener('change',e=>{S.bm=e.target.value;VS.forEach(V=>V.bi=0);S.ep++;renderAna();draw()});
