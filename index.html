@@ -772,12 +772,20 @@ const vmsg=t=>{$('#vmsg').textContent=t;const m=$('#tvmsg');if(m)m.textContent=t
 function syncVideos(){if(playing())return;for(const V of VS)if(vReady(V))vSeek(V,tFromCursor(V))}
 function jumpStart(){VS.forEach(V=>{vPause(V);V.toff=0});S.cur=0;syncVideos();draw()}
 // where slot V should be when master P is at slot time t: on the 理論單圈 page by track position, elsewhere by in-lap time
-function follow(V,P,t){if(V!==P&&V.grp===TVS&&P.grp===TVS&&vReady(V)&&vReady(P)){let p=null;try{if(isT(V))p=posTime(V,vLap(P),t);else{const I=slotInfo(P,t);p=posTime(V,I.L,I.tin)}}catch(e){}if(p!=null&&isFinite(p))return p}return t-(P.toff||0)+(V.toff||0)}
+// 理論單圈 page: both videos start every sector together; inside a sector both play at normal speed,
+// so the theo lap pulls ahead; when the left video enters the next sector the theo video is pulled back to that sector's start
+function tvSecMap(V,P,t){const[T0,T1]=TVS,L=vLap(T0),G=tSegsV(T1);if(!L||!G||!G.length)return null;const SL=[0];for(let j=0;j<L.secs.length;j++)SL.push(SL[j]+(L.secs[j]||0));
+ if(V===T1){let j=0;while(j<G.length-1&&t>=SL[j+1])j++;return{v:G[j].acc+(t-SL[j]),j}}
+ let j=0;while(j<G.length-1&&t>=G[j+1].acc)j++;return{v:SL[j]+(t-G[j].acc),j}}
+// the same schedule as video pieces, for export: sector j of the theo lap, then (if it finished early) the start of sector j+1 until the left video gets there
+function tvSbsSegs(){const[T0,T1]=TVS,L=vLap(T0),G=tSegsV(T1);const out=[];G.forEach((g,j)=>{const ls=L.secs[j]||0,ts=g.b-g.a,last=j===G.length-1;
+ if(last||ls<=ts)out.push({...g,gi:j,b:last?g.b:g.a+ls});else{out.push({...g,gi:j});const n=G[j+1];out.push({...n,gi:j+1,b:n.a+(ls-ts)})}});return out}
+function follow(V,P,t){if(V!==P&&V.grp===TVS&&P.grp===TVS&&vReady(V)&&vReady(P)){const m=tvSecMap(V,P,t);if(m)return m.v}return t-(P.toff||0)+(V.toff||0)}
 function restartAll(P){for(const V of VS)if(vReady(V)){V.toff=0;V.pend=null;const{vt,k}=slotVT(V,0);V.tk=k;setT(V,Math.max(0,vt));if(V!==P&&V.hold){V.hold=false;vPlay(V).catch(()=>{})}}}
 // a slot reached the end of its lap: wait for the others still playing, restart only when all are done
 function lapEnd(P){const W=VS.find(V=>V!==P&&vReady(V)&&!V.v.paused&&!V.v.ended&&slotT(V)<slotLen(V)-.05);if(W){vPause(P);P.hold=true;S.master=W;return true}restartAll(P);return false}
 let looping=false,lastFix=0,lastDraw=0;
-function loop(){if(looping)return;looping=true;const step=()=>{const ok=V=>V&&vReady(V)&&!V.v.paused;const P=ok(S.master)?S.master:VS.find(ok);if(!P){looping=false;return}
+function loop(){if(looping)return;looping=true;const step=()=>{const ok=V=>V&&vReady(V)&&!V.v.paused;const P=VS[0]===TVS[0]&&ok(TVS[0])?TVS[0]:ok(S.master)?S.master:VS.find(ok);if(!P){looping=false;return}
  const r=+$('#vrate').value;let t;
  if(isT(P)){const G=tSegsV(P);t=slotT(P);const g=G[P.tk];if(!P.v.seeking&&P.v.currentTime>=g.b-.02){if(P.tk<G.length-1){P.tk++;setT(P,G[P.tk].a);t=G[P.tk].acc}else{if(lapEnd(P)){requestAnimationFrame(step);return}t=0}}}
  else{t=slotT(P);if(t>slotLen(P)+.3||P.v.ended){if(lapEnd(P)){requestAnimationFrame(step);return}t=0}}
@@ -785,8 +793,9 @@ function loop(){if(looping)return;looping=true;const step=()=>{const ok=V=>V&&vR
  const now=performance.now(),fix=now-lastFix>500;if(fix)lastFix=now;
  for(const V of VS){if(V===P||!vReady(V)||V.v.paused||V.v.seeking)continue;const len=slotLen(V),tv=follow(V,P,t);
   if(tv>=len){if(isT(V)||V.v.currentTime>=slotVT(V,len).vt){vPause(V);V.hold=true}continue}
+  if(V.grp===TVS&&isT(V)){const m=tvSecMap(V,P,t);if(m&&m.j!==V._jl){V._jl=m.j;const{vt,k}=slotVT(V,Math.max(0,tv));V.tk=k;setT(V,vt);continue}}
   const{vt,k}=slotVT(V,Math.max(0,tv));if(isT(V)&&k!==V.tk){V.tk=k;setT(V,vt);continue}
-  if(fix&&V.v.readyState>=3){const dr=vt-V.v.currentTime;if(Math.abs(dr)>1.5&&now-(V.setAt||0)>2500)setT(V,vt);else{let want;if(V.grp===TVS){const w=now/1000;let vel=1;if(V._fw!=null&&w-V._fw>.2)vel=Math.max(.3,Math.min(2,(tv-V._ft)/((w-V._fw)*r)));V._ft=tv;V._fw=w;want=r*Math.max(.3,Math.min(2.5,vel+dr*1.5))}else{const ad=Math.abs(dr);want=ad<.06?r:r*(dr>0?(ad>.25?1.25:1.08):(ad>.25?.8:.92))}if(Math.abs(V.v.playbackRate-want)>.01)V.v.playbackRate=want}}}
+  if(fix&&V.v.readyState>=3){const dr=vt-V.v.currentTime;if(Math.abs(dr)>(V.grp===TVS?.5:1.5)&&now-(V.setAt||0)>2500)setT(V,vt);else{let want;if(V.grp===TVS){want=r}else{const ad=Math.abs(dr);want=ad<.06?r:r*(dr>0?(ad>.25?1.25:1.08):(ad>.25?.8:.92))}if(Math.abs(V.v.playbackRate-want)>.01)V.v.playbackRate=want}}}
  if(now-lastDraw>50){lastDraw=now;draw()}requestAnimationFrame(step)};requestAnimationFrame(step)}
 $('#vplay').addEventListener('click',()=>{const has=VS.filter(V=>V.v.getAttribute('src'));if(!has.length){vmsg('請先選擇影片');return}
  if(playing()){VS.forEach(V=>vPause(V));setPB('▶ 同步播放');vmsg('');return}
@@ -1030,17 +1039,17 @@ async function exportClip({tracks,filename,stEl,lay}){
  const blob=new Blob(chunks,{type:mt||'video/webm'}),name=filename+'.'+ext;if(lastClip)URL.revokeObjectURL(lastClip);lastClip=saveBlob(blob,name);
  set(`完成（${(blob.size/1048576).toFixed(1)} MB），已開始下載。沒有跳出下載的話請按 <a href="${lastClip}" download="${esc(name)}">下載影片</a>`)}
 // build one export track from a slot: a lap range (normal) or the theoretical lap, with extra seconds before/after
-function slotTrack(V,pd,a,b,govOn,pair){const pdl=(o,tnow,Lr,tin)=>!pair?o:V.i===0?{...o,delta:null,base:true}:(d=>d==null?o:{...o,delta:d,dlab:'vs 左'})(pairDelta(tnow,Lr,tin));
+function slotTrack(V,pd,a,b,govOn,pair,custom){const pdl=(o,tnow,Lr,tin)=>!pair?o:V.i===0?{...o,delta:null,base:true}:(d=>d==null?o:{...o,delta:d,dlab:'vs 左'})(pairDelta(tnow,Lr,tin));
  if(isT(V)){const src=tSrc(V),s=sesById(V.theo);if(!src)return{err:`${sideName(V)}的理論圈還沒有可用的影片（先對齊這一節）`};
-  const segs=tSegsV(V).map(g=>({...g}));segs[0].a-=pd;segs[segs.length-1].b+=pd;
-  return{url:src.url,segs,name:`${s.info.driver} 理論圈 ${fmt(theoTot(s))}`,ov:govOn?(vt,k2)=>{const g=segs[k2],tl=Math.max(0,Math.min(g.l.secs[g.j],vt-g.a0)),tin=g.pre+tl;return{L:g.l,t:tin,o:pdl({label:`理論圈 S${g.j+1}・第 ${g.l.n} 圈`,tshow:g.acc+tl,rows:theoRows(segs,k2,g.acc+tl),delta:bestDelta(g.l,tin,g.acc+tl)},g.acc+tl,g.l,tin)}}:null}}
+  const G0=tSegsV(V),segs=(custom||G0.map((g,i)=>({...g,gi:i}))).map(g=>({...g}));segs[0].a-=pd;segs[segs.length-1].b+=pd;
+  return{url:src.url,segs,name:`${s.info.driver} 理論圈 ${fmt(theoTot(s))}`,ov:govOn?(vt,k2)=>{const g=segs[k2],tl=Math.max(0,Math.min(g.l.secs[g.j],vt-g.a0)),tin=g.pre+tl;return{L:g.l,t:tin,o:pdl({label:`理論圈 S${g.j+1}・第 ${g.l.n} 圈`,tshow:g.acc+tl,rows:theoRows(G0,g.gi??k2,g.acc+tl),delta:bestDelta(g.l,tin,g.acc+tl)},g.acc+tl,g.l,tin)}}:null}}
  const L=vLap(V),o=vOff(V);if(!V.url||!L||o==null)return{err:`${sideName(V)}影片要先選好圈並對齊`};
  const s0=L.s,la=s0.laps.find(l=>l.n===(a??L.n)),lb=s0.laps.find(l=>l.n===(b??L.n));
  return{url:V.url,segs:[{a:o+lapStart(la)-pd,b:o+lapStart(lb)+lb.time+pd}],name:`${s0.info.driver} ${s0.info.time.replace(':','')} L${la.n}${lb!==la?'-L'+lb.n:''}`,
   ov:govOn?(vt)=>{const[Lx,t]=lapAtSession(s0,vt-o);return Lx?{L:Lx,t,o:pdl({label:`${Lx.s.info.driver} 第 ${Lx.n} 圈`,rows:secRows(Lx,t),delta:Lx.timed?bestDelta(Lx,t):null},t,Lx,t)}:null}:null}}
 document.addEventListener('click',async e=>{if(e.target.id==='xcancel'){XS.stop=true;return}const b=e.target.closest('.xgo');if(!b||XS.busy)return;const stEl=b.parentElement.querySelector('.xst');
  const govOn=$('#govon').checked,safe=t=>String(t).replace(/[^\p{L}\p{N} ._-]/gu,'').trim()||'kart',m=$('#xslot').value,pd=+$('#xpad').value;
- if(b.dataset.x==='theo'){const tm=$('#txslot').value,tp=+$('#tvpad').value;if(tm==='sbs'){const tr=TVS.map((V,i)=>({...slotTrack(V,tp,null,null,govOn,true),audio:i===0}));const bad=tr.find(t=>t.err);if(bad){stEl.textContent=bad.err;return}await exportClip({tracks:tr,filename:safe(`${tr[0].name} vs ${tr[1].name}`),stEl,lay:$('#txlay').value});return}
+ if(b.dataset.x==='theo'){const tm=$('#txslot').value,tp=+$('#tvpad').value;if(tm==='sbs'){const tr=TVS.map((V,i)=>({...slotTrack(V,tp,null,null,govOn,true,i===1&&vReady(TVS[0])?tvSbsSegs():null),audio:i===0}));const bad=tr.find(t=>t.err);if(bad){stEl.textContent=bad.err;return}await exportClip({tracks:tr,filename:safe(`${tr[0].name} vs ${tr[1].name}`),stEl,lay:$('#txlay').value});return}
   const t=slotTrack(TVS[+tm],tp,null,null,govOn);if(t.err){stEl.textContent=TVS[0].lap&&vOff(TVS[0])!=null?t.err:'先在左邊選擇這一節的影片並對齊 1 號彎煞車點';return}await exportClip({tracks:[{...t,audio:true}],filename:safe(t.name),stEl});return}
  if(m==='sbs'){const tr=VS.map((V,i)=>({...slotTrack(V,pd,null,null,govOn,true),audio:i===0}));const bad=tr.find(t=>t.err);if(bad){stEl.textContent=bad.err;return}
   await exportClip({tracks:tr,filename:safe(`${tr[0].name} vs ${tr[1].name}`),stEl,lay:$('#xlay').value});return}
