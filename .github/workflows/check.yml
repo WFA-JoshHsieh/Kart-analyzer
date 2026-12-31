@@ -1,0 +1,13 @@
+# 每次推送或開 PR 時自動檢查：js 語法、檔案引用、離線清單、最外層名稱重複。
+# 不需要任何資料，也不會部署東西（網站仍由 GitHub Pages 直接發布）。
+name: check
+on: [push, pull_request]
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - run: node tests/check.mjs
