@@ -464,7 +464,7 @@ const initSlot = (V) => {
       }
       e.target.value = "";
     });
-    if (window.showOpenFilePicker)
+    if (window.showOpenFilePicker && !ENV.framed)
       inp.addEventListener("click", async (e) => {
         e.preventDefault();
         try {

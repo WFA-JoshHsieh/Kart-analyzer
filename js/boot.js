@@ -9,7 +9,7 @@ function hideAsk(i) {
   ASK.hidden = !ASK.querySelector(".r");
 }
 async function askVideos() {
-  if (!window.showOpenFilePicker) return;
+  if (!window.showOpenFilePicker || ENV.framed) return;
   for (const V of VS) {
     const r = await DB.get("video" + V.i);
     if (!r || !r.handle || V.url) continue;
@@ -116,5 +116,6 @@ const boot = (async () => {
   status(msg);
   quiet(askVideos());
 })();
-if ("serviceWorker" in navigator && location.protocol.startsWith("http"))
+// 離線用的 service worker 只在 GitHub 網頁版註冊
+if ("serviceWorker" in navigator && location.protocol.startsWith("http") && !ENV.framed)
   navigator.serviceWorker.register("sw.js").catch((e) => console.warn("service worker", e));

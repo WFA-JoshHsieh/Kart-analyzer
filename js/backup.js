@@ -20,7 +20,7 @@ $("#bkout").addEventListener("click", async () => {
     const d = new Date(),
       p = (n) => String(n).padStart(2, "0"),
       name = `kart-backup-${d.getFullYear()}${p(d.getMonth() + 1)}${p(d.getDate())}-${p(d.getHours())}${p(d.getMinutes())}.json`;
-    const u = saveBlob(
+    const u = await saveFile(
       new Blob(
         [
           JSON.stringify({
@@ -37,7 +37,7 @@ $("#bkout").addEventListener("click", async () => {
       ),
       name,
     );
-    setTimeout(() => URL.revokeObjectURL(u), 60000);
+    if (u) setTimeout(() => URL.revokeObjectURL(u), 60000);
     status(`已匯出備份：${name}（${sessions.length} 節數據；影片檔不包含在內）`);
   } catch (e) {
     status("匯出備份失敗：" + ((e && e.message) || e));
@@ -117,9 +117,9 @@ async function importBackup(f) {
         });
     }
     if (
-      !confirm(
+      !(await askOk(
         `備份裡有 ${j.sessions.length} 節數據，其中 ${added} 節是新的。\n新的數據會加進來，現有數據不會刪除；版面與選圈會換成備份的設定。要匯入嗎？`,
-      )
+      ))
     ) {
       status("已取消匯入備份");
       return;

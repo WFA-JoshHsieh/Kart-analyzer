@@ -1,14 +1,6 @@
 // 匯出影片（錄製、碼率、並排）
 // ---------- export video with overlay ----------
-function saveBlob(blob, name) {
-  const a = document.createElement("a");
-  a.href = URL.createObjectURL(blob);
-  a.download = name;
-  document.body.append(a);
-  a.click();
-  a.remove();
-  return a.href;
-}
+// saveBlob / saveFile 在 env.js
 let lastClip = null;
 function renderExp() {
   const m = $("#xslot").value,
@@ -347,6 +339,16 @@ async function exportClip({ tracks, filename, stEl, lay }) {
   }
   const blob = new Blob(chunks, { type: mt || "video/webm" }),
     name = filename + "." + ext;
+  if (DLP) {
+    set(`完成（${(blob.size / 1048576).toFixed(1)} MB），請在跳出的視窗確認存檔…`);
+    try {
+      await saveFile(blob, name);
+      set(`已存檔：${esc(name)}`);
+    } catch (e) {
+      set(e && e.code === "declined" ? "已取消存檔" : "存檔失敗：" + esc((e && e.message) || e));
+    }
+    return;
+  }
   if (lastClip) URL.revokeObjectURL(lastClip);
   lastClip = saveBlob(blob, name);
   set(

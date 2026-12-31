@@ -294,19 +294,22 @@ document.querySelector(".pn[data-p=laps]").addEventListener("click", (e) => {
   const rm = e.target.closest("[data-rm]");
   if (rm) {
     const id = rm.dataset.rm;
-    if (!S.sample) {
-      if (!confirm("移除「" + sesById(id).label + "」？存在這個瀏覽器裡的這份數據也會一起刪除。")) return;
-      quiet(DB.delSes(id));
-    }
-    S.ses = S.ses.filter((s) => s.id !== id);
-    S.sel = S.sel.filter((x) => !x.startsWith(id + "-"));
-    if (!lapById(S.ref)) {
-      S.ref = S.sel[0] || (S.ses[0] && S.ses[0].best.id) || null;
-      if (S.ref && !S.sel.includes(S.ref)) S.sel.push(S.ref);
-    }
-    S.view = null;
-    S.cur = null;
-    refresh();
+    (async () => {
+      if (!S.sample) {
+        if (!(await askOk("移除「" + sesById(id).label + "」？存在這個瀏覽器裡的這份數據也會一起刪除。")))
+          return;
+        quiet(DB.delSes(id));
+      }
+      S.ses = S.ses.filter((s) => s.id !== id);
+      S.sel = S.sel.filter((x) => !x.startsWith(id + "-"));
+      if (!lapById(S.ref)) {
+        S.ref = S.sel[0] || (S.ses[0] && S.ses[0].best.id) || null;
+        if (S.ref && !S.sel.includes(S.ref)) S.sel.push(S.ref);
+      }
+      S.view = null;
+      S.cur = null;
+      refresh();
+    })();
     return;
   }
   const rf = e.target.closest("[data-ref]");
@@ -396,13 +399,13 @@ $("#fi").addEventListener("change", (e) => {
   loadFiles([...e.target.files]);
   e.target.value = "";
 });
-$("#clr").addEventListener("click", () => {
+$("#clr").addEventListener("click", async () => {
   if (
     S.ses.length &&
     !S.sample &&
-    !confirm(
+    !(await askOk(
       "清除全部數據？存在這個瀏覽器裡的數據、影片對齊與記住的影片都會刪除，無法復原。需要保留的話請先「匯出備份」。",
-    )
+    ))
   )
     return;
   quiet(DB.clear());
