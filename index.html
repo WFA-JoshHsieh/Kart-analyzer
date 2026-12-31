@@ -689,7 +689,7 @@ const brakeIdx=L=>Math.max(0,brakeEv(L).findIndex(e=>e.drop>=25));
 function lapTimeAtCursor(L){if(S.cur==null||!L)return 0;return S.ax==='t'?Math.min(S.cur,L.time):interp(L.x||L.D.d,L.D.t,S.cur)}
 function vPlay(V){V.ownPP=performance.now()+400;return V.v.play()}
 function vPause(V){V.ownPP=performance.now()+400;V.v.pause()}
-function setT(V,T){V.ownUntil=performance.now()+400;V.v.currentTime=T}
+function setT(V,T){const n=performance.now();V.ownUntil=n+400;V.setAt=n;V.v.currentTime=T}
 function vSeek(V,t){if(!vReady(V))return;const{vt,k}=slotVT(V,t);V.tk=k;const T=Math.max(0,vt);if(Math.abs(V.v.currentTime-T)<.04)return;if(V.v.seeking){V.pend=T;return}setT(V,T)}
 let ALN={};
 function setVideo(V,f){if(V.url)URL.revokeObjectURL(V.url);V.url=URL.createObjectURL(f);V.fkey=f.name+'|'+f.size;V.offs={...ALN[V.fkey]};V.noVid=null;V.pt0=null;V.codec=null;sniffCodec(f).then(c=>{V.codec=c;vStatusAll()});if(isT(V)&&V.offs[V.theo]==null)V.theo=null;renderSlots();vStatusAll();if(V.grp===TVS)renderTP()}
@@ -780,7 +780,7 @@ function loop(){if(looping)return;looping=true;const step=()=>{const ok=V=>V&&vR
  for(const V of VS){if(V===P||!vReady(V)||V.v.paused||V.v.seeking)continue;const len=slotLen(V);
   if(t>=len){if(isT(V)||V.v.currentTime>=slotVT(V,len).vt){vPause(V);V.hold=true}continue}
   const{vt,k}=slotVT(V,Math.max(0,t));if(isT(V)&&k!==V.tk){V.tk=k;setT(V,vt);continue}
-  if(fix){const dr=vt-V.v.currentTime;if(Math.abs(dr)>1.5)setT(V,vt);else{const want=Math.abs(dr)<.06?r:r*(dr>0?1.08:.92);if(V.v.playbackRate!==want)V.v.playbackRate=want}}}
+  if(fix&&V.v.readyState>=3){const dr=vt-V.v.currentTime;if(Math.abs(dr)>1.5&&now-(V.setAt||0)>2500)setT(V,vt);else{const want=Math.abs(dr)<.06?r:r*(dr>0?1.08:.92);if(V.v.playbackRate!==want)V.v.playbackRate=want}}}
  if(now-lastDraw>50){lastDraw=now;draw()}requestAnimationFrame(step)};requestAnimationFrame(step)}
 $('#vplay').addEventListener('click',()=>{const has=VS.filter(V=>V.v.getAttribute('src'));if(!has.length){vmsg('請先選擇影片');return}
  if(playing()){VS.forEach(V=>vPause(V));setPB('▶ 同步播放');vmsg('');return}
