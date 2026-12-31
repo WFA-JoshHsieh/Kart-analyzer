@@ -745,11 +745,13 @@ const vmsg=t=>{$('#vmsg').textContent=t;const m=$('#tvmsg');if(m)m.textContent=t
 function syncVideos(){if(playing())return;for(const V of VS)if(vReady(V))vSeek(V,tFromCursor(V))}
 function jumpStart(){VS.forEach(V=>vPause(V));S.cur=0;syncVideos();draw()}
 function restartAll(P){for(const V of VS)if(vReady(V)){V.pend=null;const{vt,k}=slotVT(V,0);V.tk=k;setT(V,Math.max(0,vt));if(V!==P&&V.hold){V.hold=false;vPlay(V).catch(()=>{})}}}
+// a slot reached the end of its lap: wait for the others still playing, restart only when all are done
+function lapEnd(P){const W=VS.find(V=>V!==P&&vReady(V)&&!V.v.paused&&!V.v.ended&&slotT(V)<slotLen(V)-.05);if(W){vPause(P);P.hold=true;S.master=W;return true}restartAll(P);return false}
 let looping=false,lastFix=0,lastDraw=0;
 function loop(){if(looping)return;looping=true;const step=()=>{const ok=V=>V&&vReady(V)&&!V.v.paused;const P=ok(S.master)?S.master:VS.find(ok);if(!P){looping=false;return}
  const r=+$('#vrate').value;let t;
- if(isT(P)){const G=tSegsV(P);t=slotT(P);const g=G[P.tk];if(!P.v.seeking&&P.v.currentTime>=g.b-.02){if(P.tk<G.length-1){P.tk++;setT(P,G[P.tk].a);t=G[P.tk].acc}else{restartAll(P);t=0}}}
- else{t=slotT(P);if(t>slotLen(P)+.3||P.v.ended){restartAll(P);t=0}}
+ if(isT(P)){const G=tSegsV(P);t=slotT(P);const g=G[P.tk];if(!P.v.seeking&&P.v.currentTime>=g.b-.02){if(P.tk<G.length-1){P.tk++;setT(P,G[P.tk].a);t=G[P.tk].acc}else{if(lapEnd(P)){requestAnimationFrame(step);return}t=0}}}
+ else{t=slotT(P);if(t>slotLen(P)+.3||P.v.ended){if(lapEnd(P)){requestAnimationFrame(step);return}t=0}}
  S.cur=curFromSlot(P,Math.max(0,Math.min(slotLen(P),t)));
  const now=performance.now(),fix=now-lastFix>500;if(fix)lastFix=now;
  for(const V of VS){if(V===P||!vReady(V)||V.v.paused||V.v.seeking)continue;const len=slotLen(V);
