@@ -1,0 +1,82 @@
+/* 頂端標題列 */
+.top {
+  background: var(--acc);
+  color: #fff;
+  padding: 8px 12px;
+}
+.top .in {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 16px;
+  align-items: center;
+}
+.top h1 {
+  font-size: 24px;
+  white-space: nowrap;
+}
+.top .act {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  margin-left: auto;
+}
+.top .btn {
+  min-height: 34px;
+  padding: 4px 12px;
+  font-size: 14px;
+}
+.top .btn {
+  background: #fff;
+  color: #15171a;
+  border: 0;
+}
+.top label.btn {
+  display: inline-flex;
+  align-items: center;
+}
+.top .btn.g {
+  background: transparent;
+  color: #fff;
+  border: 1px solid #ffffff99;
+}
+.top input {
+  position: absolute;
+  opacity: 0;
+  width: 1px;
+  height: 1px;
+}
+#status {
+  font-size: 13px;
+  opacity: 0.92;
+  flex: 1 1 200px;
+}
+#vask {
+  padding: 10px 12px;
+  background: var(--pn);
+  border-bottom: 1px solid var(--ln);
+  font-size: 14px;
+}
+#vask .r {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 10px;
+  align-items: center;
+  padding: 3px 0;
+}
+#vask .r span {
+  overflow-wrap: anywhere;
+}
+#vask button {
+  min-height: 34px;
+  padding: 4px 12px;
+  font-size: 14px;
+}
+#vask .pl {
+  background: var(--acc);
+  color: #fff;
+  border-color: var(--acc);
+}
+#vask .e {
+  color: var(--acc);
+  font-weight: 600;
+}

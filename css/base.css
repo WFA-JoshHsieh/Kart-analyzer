@@ -1,0 +1,100 @@
+/* 字型、顏色變數、基本元素 */
+@font-face {
+  font-family: "Barlow";
+  font-weight: 400;
+  font-display: swap;
+  src: url(../fonts/barlow-latin-400-normal.woff2) format("woff2");
+}
+@font-face {
+  font-family: "Barlow";
+  font-weight: 500;
+  font-display: swap;
+  src: url(../fonts/barlow-latin-500-normal.woff2) format("woff2");
+}
+@font-face {
+  font-family: "Barlow";
+  font-weight: 600;
+  font-display: swap;
+  src: url(../fonts/barlow-latin-600-normal.woff2) format("woff2");
+}
+@font-face {
+  font-family: "Barlow Condensed";
+  font-weight: 600;
+  font-display: swap;
+  src: url(../fonts/barlow-condensed-latin-600-normal.woff2) format("woff2");
+}
+@font-face {
+  font-family: "Barlow Condensed";
+  font-weight: 700;
+  font-display: swap;
+  src: url(../fonts/barlow-condensed-latin-700-normal.woff2) format("woff2");
+}
+:root {
+  color-scheme: light dark;
+  --bg: light-dark(#f2f2ee, #111316);
+  --pn: light-dark(#fff, #1a1d21);
+  --ink: light-dark(#15171a, #ecebe6);
+  --mu: light-dark(#5d626a, #979da5);
+  --ln: light-dark(#dddcd5, #2a2f35);
+  --acc: #d7261e;
+  --hi: light-dark(#fde9e7, #3a1715);
+  --pb: light-dark(#efe3ff, #2e2140);
+  --pbi: light-dark(#6a2bc2, #c9a2ff);
+}
+:root[data-theme="light"] {
+  color-scheme: light;
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+}
+* {
+  box-sizing: border-box;
+  min-width: 0;
+}
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font:
+    16px/1.5 Barlow,
+    "Noto Sans TC",
+    system-ui,
+    sans-serif;
+  overflow-x: clip;
+}
+h1,
+h2,
+h3 {
+  font-family: "Barlow Condensed", Barlow, sans-serif;
+  line-height: 1.05;
+  margin: 0;
+}
+button,
+.btn {
+  font:
+    600 15px Barlow,
+    sans-serif;
+  min-height: 40px;
+  padding: 8px 14px;
+  border-radius: 8px;
+  border: 1px solid var(--ln);
+  background: var(--pn);
+  color: var(--ink);
+  cursor: pointer;
+}
+button:focus-visible,
+.btn:focus-within {
+  outline: 3px solid var(--acc);
+  outline-offset: 2px;
+}
+.scroll {
+  overflow-x: auto;
+}
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}

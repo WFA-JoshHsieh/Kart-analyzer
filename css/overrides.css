@@ -1,0 +1,274 @@
+/* 說明區、右欄、拖放提示，以及後來加上的覆寫規則（必須最後載入） */
+.howto summary {
+  cursor: pointer;
+  min-height: 24px;
+  display: inline-flex;
+  align-items: center;
+  font-weight: 600;
+  list-style: none;
+}
+.howto summary::-webkit-details-marker {
+  display: none;
+}
+.howto summary::before {
+  content: "▸";
+  margin-right: 5px;
+}
+.howto[open] summary::before {
+  content: "▾";
+}
+.howto ol {
+  margin: 4px 0 0;
+  padding-inline-start: 1.4em;
+}
+.lim {
+  padding: 0 12px 24px;
+  font-size: 14px;
+  color: var(--mu);
+}
+.lim summary {
+  cursor: pointer;
+  font-weight: 600;
+  color: var(--ink);
+  min-height: 32px;
+  display: flex;
+  align-items: center;
+}
+.lim ul {
+  margin: 4px 0 0;
+  padding-inline-start: 1.3em;
+}
+.lim li {
+  margin: 2px 0;
+}
+/* three columns (wide screens): laps | video + charts | map, G-G, sectors */
+#right,
+#lycols {
+  display: none;
+}
+#right .wr {
+  display: none;
+}
+#right .pn + .pn {
+  margin-top: 12px;
+}
+@media (min-width: 1280px) {
+  .top #lycols {
+    display: block;
+  }
+  body.c3 .app {
+    display: flex;
+    align-items: flex-start;
+    padding: 12px;
+  }
+  body.c3 .top,
+  body.c3 .lim,
+  body.c3 #vask {
+    padding-left: 12px;
+    padding-right: 12px;
+  }
+  body.c3 #side {
+    flex: 0 0 var(--sw3, clamp(260px, 18vw, 360px));
+  }
+  body.c3 #right {
+    flex: 0 0 var(--rw3, clamp(300px, 24vw, 440px));
+  }
+  body.c3 #side,
+  body.c3 #right {
+    position: sticky;
+    top: 12px;
+    max-height: calc(100vh - 24px);
+    overflow: auto;
+  }
+  body.c3 #viz {
+    flex: 1 1 0;
+  }
+  body.c3 #right {
+    display: block;
+  }
+  body.c3.rightempty:not(.dragging) #right {
+    display: none;
+  }
+  body.c3.dragging #right {
+    min-height: 240px;
+    border-radius: 12px;
+    outline: 2px dashed var(--ln);
+    outline-offset: -2px;
+  }
+  body.c3.dragging #right.dropok {
+    outline-color: var(--acc);
+  }
+  body.c3 #right #map {
+    height: 260px;
+  }
+  body.c3 #right #gg {
+    max-height: 260px;
+  }
+  body.c3 #right .mtools {
+    position: static;
+    max-width: none;
+    justify-content: start;
+    margin-bottom: 8px;
+  }
+}
+#vhelp summary {
+  cursor: pointer;
+  font-size: 14px;
+  font-weight: 600;
+  min-height: 28px;
+}
+body.novt .slot .arow,
+body.novt .slot .tsecs,
+body.novt .exp,
+body.novt .exp + .note {
+  display: none;
+}
+#drop {
+  position: fixed;
+  inset: 0;
+  background: #d7261ee0;
+  color: #fff;
+  display: none;
+  place-items: center;
+  font:
+    700 40px "Barlow Condensed",
+    sans-serif;
+  z-index: 9;
+}
+#drop.on {
+  display: grid;
+}
+[hidden] {
+  display: none !important;
+}
+#fndbtn {
+  background: var(--acc) !important;
+  color: #fff !important;
+  border-color: var(--acc) !important;
+  font-weight: 700;
+}
+#fndbtn[aria-expanded="true"] {
+  background: var(--ink) !important;
+  border-color: var(--ink) !important;
+  color: var(--pn) !important;
+}
+#tfndw {
+  margin-top: 10px;
+  padding-top: 8px;
+  border-top: 1px solid var(--ln);
+}
+.tfh {
+  display: flex;
+  gap: 10px;
+  align-items: baseline;
+}
+.tfh b {
+  font:
+    700 17px "Barlow Condensed",
+    sans-serif;
+}
+.tfh span {
+  font-size: 13px;
+  color: var(--mu);
+}
+#tfndw .lg {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 10px;
+  font-size: 12px;
+  color: var(--mu);
+  margin: 2px 0 6px;
+}
+#tfnd {
+  display: grid;
+  gap: 4px 8px;
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+}
+#tfnd .fc {
+  margin: 0;
+  cursor: pointer;
+}
+#tvbox:fullscreen,
+#tvbox.theater {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+#tvbox:fullscreen .slot video,
+#tvbox.theater .slot video {
+  max-height: 46vh;
+}
+#tvbox:fullscreen #tfndw,
+#tvbox.theater #tfndw {
+  flex: 1 1 auto;
+  min-height: 120px;
+  overflow: auto;
+}
+#tvbox:fullscreen,
+#tvbox.theater {
+  display: flex !important;
+  flex-direction: column;
+  gap: 6px;
+  overflow: hidden !important;
+}
+#tvbox:fullscreen #tvlow,
+#tvbox.theater #tvlow {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: auto;
+}
+#tvbox:fullscreen #tfndw,
+#tvbox.theater #tfndw {
+  flex: none;
+  overflow: visible;
+  min-height: 0;
+}
+#tvana {
+  margin-top: 10px;
+}
+#tvana {
+  padding-top: 8px;
+  border-top: 1px solid var(--ln);
+}
+#tvbox:fullscreen #tfnd,
+#tvbox.theater #tfnd {
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+}
+.fc .tcs {
+  display: block;
+  margin-top: 4px;
+  padding-top: 4px;
+  border-top: 1px dashed var(--ln);
+  font-size: 12px;
+  line-height: 1.45;
+  color: var(--mu);
+}
+.fc .tcs b {
+  font-weight: 700;
+  color: var(--ink);
+  margin-right: 4px;
+}
+.fc .tcs span {
+  display: block;
+}
+dialog.ask {
+  border: 1px solid var(--ln);
+  border-radius: 12px;
+  padding: 16px 18px;
+  max-width: 440px;
+  background: var(--pn);
+  color: var(--ink);
+}
+dialog.ask::backdrop {
+  background: rgba(0, 0, 0, 0.45);
+}
+dialog.ask p {
+  white-space: pre-line;
+  margin: 0 0 14px;
+  line-height: 1.5;
+}
+dialog.ask .row {
+  display: flex;
+  gap: 8px;
+  justify-content: flex-end;
+}

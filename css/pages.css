@@ -1,0 +1,311 @@
+/* 分頁、理論單圈頁、區段分析懸浮視窗 */
+.pn.min .hopt,
+.pn.min .hbtn {
+  display: none;
+}
+.note {
+  font-size: 13px;
+  color: var(--mu);
+  margin: 4px 0 0;
+}
+.tabs {
+  display: flex;
+  gap: 2px;
+  padding: 0 12px;
+  background: var(--pn);
+  border-bottom: 1px solid var(--ln);
+}
+.tabs button {
+  border: 0;
+  border-radius: 0;
+  background: none;
+  min-height: 40px;
+  padding: 6px 16px;
+  font-size: 15px;
+  color: var(--mu);
+  border-bottom: 3px solid transparent;
+}
+.tabs button.on {
+  color: var(--ink);
+  border-bottom-color: var(--acc);
+  font-weight: 700;
+}
+.tpage {
+  padding: 12px;
+}
+.tph {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 14px;
+  align-items: center;
+  font-size: 14px;
+  margin-bottom: 12px;
+}
+.tph select {
+  font:
+    15px Barlow,
+    sans-serif;
+  min-height: 36px;
+  border-radius: 8px;
+  border: 1px solid var(--ln);
+  background: var(--pn);
+  color: var(--ink);
+  padding: 4px 8px;
+}
+.tpg {
+  display: grid;
+  gap: 12px;
+  grid-template-columns: minmax(280px, 380px) minmax(0, 1fr);
+  align-items: start;
+}
+.tpa {
+  grid-column: 2;
+}
+.tpl {
+  grid-row: 1 / span 2;
+  position: sticky;
+  top: 12px;
+}
+@media (max-width: 1000px) {
+  .tpg {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .tpa {
+    grid-column: auto;
+  }
+  .tpl {
+    grid-row: auto;
+    position: static;
+  }
+}
+.tpses {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 6px 0 8px;
+}
+.tpses button {
+  justify-content: flex-start;
+  text-align: left;
+  min-height: 40px;
+  padding: 4px 10px;
+  font-size: 14px;
+}
+.tpses button.on {
+  background: var(--ink);
+  color: var(--pn);
+  border-color: var(--ink);
+}
+.tpses button small {
+  display: block;
+  font-size: 12px;
+  opacity: 0.75;
+  font-weight: 400;
+}
+#tplaps table {
+  font-size: 13px;
+}
+#tplaps td,
+#tplaps th {
+  padding: 2px 5px;
+  font-size: 13px;
+  line-height: 1.3;
+  text-align: right;
+}
+#tplaps td:first-child,
+#tplaps th:first-child {
+  text-align: left;
+}
+#tplaps tr.lp.cur td {
+  box-shadow: inset 0 -2px 0 var(--acc);
+}
+#tplaps tr.th td {
+  font-weight: 700;
+  border-top: 1px solid var(--ln);
+}
+.tpv {
+  container-type: inline-size;
+}
+.tpv .slot video {
+  max-height: 62vh;
+}
+.tlab {
+  font:
+    700 15px Barlow,
+    sans-serif;
+  min-height: 32px;
+  display: inline-flex;
+  align-items: center;
+}
+#tvbox:fullscreen,
+#tvbox.theater {
+  background: var(--bg);
+  padding: 12px;
+  overflow: auto;
+}
+#tvbox.theater {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+}
+#tvbox:fullscreen .exp,
+#tvbox.theater .exp {
+  display: none;
+}
+#fndov {
+  position: absolute;
+  z-index: 6;
+  top: 44px;
+  right: 8px;
+  width: min(360px, calc(100% - 16px));
+  max-height: min(78vh, calc(100% - 52px));
+  overflow: auto;
+  background: var(--pn);
+  border: 1px solid var(--ln);
+  border-radius: 12px;
+  box-shadow: 0 12px 36px #0004;
+  padding: 8px 10px;
+}
+#fndov[hidden] {
+  display: none;
+}
+.fovh {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  position: sticky;
+  top: -8px;
+  background: var(--pn);
+  margin: -8px -10px 6px;
+  padding: 8px 10px 6px;
+  border-bottom: 1px solid var(--ln);
+  z-index: 1;
+}
+.fovh b {
+  font:
+    700 17px "Barlow Condensed",
+    sans-serif;
+}
+.fovh span {
+  font-size: 12px;
+  color: var(--mu);
+  flex: 1;
+}
+.fovh button {
+  min-height: 28px;
+  padding: 2px 8px;
+  font-size: 13px;
+}
+.ph .fbtn {
+  min-height: 28px;
+  padding: 2px 10px;
+  font-size: 13px;
+  white-space: nowrap;
+}
+.ph .fbtn.on {
+  background: var(--ink);
+  color: var(--pn);
+  border-color: var(--ink);
+}
+#fnd .fh {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 10px;
+  align-items: center;
+  font-size: 13px;
+  margin-bottom: 6px;
+}
+#fnd .fh select {
+  font:
+    14px Barlow,
+    sans-serif;
+  min-height: 30px;
+  border-radius: 8px;
+  border: 1px solid var(--ln);
+  background: var(--pn);
+  color: var(--ink);
+  padding: 2px 6px;
+  max-width: 100%;
+}
+#fnd .lg {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 10px;
+  font-size: 12px;
+  color: var(--mu);
+}
+#fnd .lg i,
+.fc i.dot {
+  display: inline-block;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  margin-right: 4px;
+  vertical-align: 0;
+}
+#fnd .tot {
+  font-size: 13px;
+  margin: 2px 0 6px;
+  color: var(--mu);
+}
+#fnd .tot b {
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+.fc {
+  display: grid;
+  grid-template-columns: auto 2.4em minmax(0, 1fr) auto;
+  gap: 2px 8px;
+  align-items: baseline;
+  width: 100%;
+  text-align: left;
+  min-height: 0;
+  padding: 6px 8px;
+  margin: 0 0 4px;
+  border-radius: 8px;
+  font:
+    500 13px Barlow,
+    "Noto Sans TC",
+    sans-serif;
+  background: var(--pn);
+}
+.fc:hover {
+  border-color: var(--mu);
+}
+.fc.on {
+  border-color: var(--ink);
+  box-shadow: inset 0 0 0 1px var(--ink);
+}
+.fc b {
+  font:
+    700 15px "Barlow Condensed",
+    sans-serif;
+}
+.fc .fl {
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+  text-align: right;
+}
+.fc small {
+  grid-column: 3/5;
+  color: var(--mu);
+  font-size: 12px;
+  line-height: 1.3;
+}
+.c-good {
+  color: #3b82f6;
+}
+.c-ok {
+  color: #16a34a;
+}
+.c-lose {
+  color: #ea8a00;
+}
+.c-big {
+  color: #e5484d;
+}
+.howto {
+  font-size: 13px;
+  color: var(--mu);
+  margin-top: 6px;
+}
