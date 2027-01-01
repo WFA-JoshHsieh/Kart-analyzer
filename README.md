@@ -109,4 +109,8 @@ python3 tests/regression.py
 
 ## 還原
 
-`v1.0` 分支是架構整理前（單一 index.html）的版本。要退回時，從那個分支開一個 PR 合併回 main，或在 GitHub 上 Revert 對應的合併。
+拆檔前（單一 index.html）的版本保存在 Release「v0.9 Pre release」，標記是 `v1.0`（commit `266c5f1`）：
+<https://github.com/WFA-JoshHsieh/Kart-analyzer/releases/tag/v1.0>
+
+- 只想看或下載舊版：在那個 Release 頁面下載「Source code」。
+- 要把網站退回舊版：從標記 `v1.0` 開一個分支，再開 PR 合併回 main；或在 GitHub 上 Revert PR #3 的合併。
